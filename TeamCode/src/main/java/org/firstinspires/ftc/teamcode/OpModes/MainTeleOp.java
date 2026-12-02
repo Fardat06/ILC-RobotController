@@ -52,12 +52,10 @@ public class MainTeleOp extends CustomOpMode {
         if (gm1.isJustDown(GamepadInput.RightStickButton))
             autoAim = !autoAim;
         if (autoAim) {
-            robot.turret.autoAim(
-                    World.TARGETX,
-                    World.TARGETY,
-                    robot.pinpoint.getX(), robot.pinpoint.getY(),
-                    robot.pinpoint.getHeadingDegrees());
+            robot.turret.autoAim(robot.pinpoint.getX(), robot.pinpoint.getY(), robot.pinpoint.getHeadingDegrees());
         } else {
+            robot.turret.resetAutoAim();
+
             double turretDir = gm2.getStickPos(GamepadInput.LeftStickX);
             robot.turret.setRotationSpeed(0.5 * turretDir);
         }

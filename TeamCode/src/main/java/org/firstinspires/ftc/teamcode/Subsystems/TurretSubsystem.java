@@ -8,33 +8,26 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
+import org.firstinspires.ftc.teamcode.Util.PIDController;
 
 public class TurretSubsystem extends Subsystem {
     private static final double HOOD_CENTER = 0.5;
     private static final double HOOD_RANGE = 0.08;
 
-    private static final double TICKS_PER_REV = 28.0;
-
-    public static double ROTATION_TICKS_PER_REV = 28.0;
-    public static double ROTATION_DIRECTION = 1.0;
-
-    public static double ROTATION_MIN_DEG = -150.0;
-    public static double ROTATION_MAX_DEG = 150.0;
-
-    public static double AIM_KP = 0.015;
-    public static double AIM_KD = 0.0004;
-    public static double AIM_KS = 0.05;
-    public static double AIM_MAX_POWER = 0.6;
-    public static double AIM_TOLERANCE_DEG = 1.0;
-
     private static final boolean SECOND_MOTOR_HAS_ENCODER = false;
+
+    private static final double MIN_ANGLE = -180.0;
+    private static final double MAX_ANGLE = 180.0;
+
+    private static final double TICKS_PER_MOTOR_REV = 28.0;
+    private static final double GEAR_RATIO = 5.0;
 
     private double speed = 0.0;
     private double rotationSpeed = 0.0;
-    private int turretRotationTicks = 0;
 
-    private double targetTurretAngleDeg = 0.0;
-    private double distanceToTargetCm = 0.0;
+    private final PIDController rotationPID = new PIDController(0.02, 0.0, 0.0); // TODO: Play with values
+    private int turretRotationTicks = 0;
+    private double turretRotationAngle = 0.0;
 
     private final DcMotorEx flywheelMotor;
     private final DcMotorEx flywheelMotor2;
@@ -97,77 +90,28 @@ public class TurretSubsystem extends Subsystem {
         rotationMotor.setPower(0.0);
     }
 
-    public boolean autoAim(double targetX, double targetY,
-                           double robotX, double robotY, double robotHeadingDeg) {
+    public void autoAim(double robotX, double robotY, double robotHeading) {
         if (!isAvailable())
-            return false;
+            return;
 
-        double dx = targetX - robotX;
-        double dy = targetY - robotY;
-        distanceToTargetCm = Math.hypot(dx, dy);
+        double angleToTarget = Math.atan2(World.getTargetY() - robotY, World.getTargetX() - robotX);
+        double desiredAngle = angleToTarget - robotHeading;
+        desiredAngle = Math.atan2(Math.sin(desiredAngle), Math.cos(desiredAngle));
+        desiredAngle = Algebra.clamp(MIN_ANGLE, MAX_ANGLE, Math.toDegrees(desiredAngle));
 
-        if (distanceToTargetCm < 1.0) {
-            rotationSpeed = 0.0;
-            return false;
-        }
-
-        double fieldAngleDeg = Math.toDegrees(Math.atan2(dy, dx));
-        double desiredDeg = normalizeDeg(fieldAngleDeg - robotHeadingDeg);
-
-        double currentDeg = getTurretAngleDeg();
-        targetTurretAngleDeg = pickReachableAngle(desiredDeg, currentDeg);
-        double errorDeg = targetTurretAngleDeg - currentDeg;
-
-        if (Math.abs(errorDeg) <= AIM_TOLERANCE_DEG) {
-            rotationSpeed = 0.0;
-            return true;
-        }
-
-        double velocityDegPerSec = ROTATION_DIRECTION * rotationMotor.getVelocity() / ROTATION_TICKS_PER_REV * 360.0;
-
-        double output = AIM_KP * errorDeg - AIM_KD * velocityDegPerSec;
-        output += Math.copySign(AIM_KS, errorDeg);
-        output = Algebra.clamp(-AIM_MAX_POWER, AIM_MAX_POWER, output);
-
-        rotationSpeed = ROTATION_DIRECTION * output;
-        return false;
+        double currentAngle = getTurretAngle();
+        double error = desiredAngle - currentAngle;
+        double power = rotationPID.calculate(error, 0);
+        setRotationSpeed(power);
     }
 
-
-    private double pickReachableAngle(double desiredDeg, double currentDeg) {
-        double best = Algebra.clamp(ROTATION_MIN_DEG, ROTATION_MAX_DEG, desiredDeg);
-        double bestScore = Double.MAX_VALUE;
-        for (int k = -1; k <= 1; k++) {
-            double candidate = desiredDeg + 360.0 * k;
-            double clamped = Algebra.clamp(ROTATION_MIN_DEG, ROTATION_MAX_DEG, candidate);
-            double score = Math.abs(candidate - clamped) * 1000.0 + Math.abs(clamped - currentDeg);
-            if (score < bestScore) {
-                bestScore = score;
-                best = clamped;
-            }
-        }
-        return best;
+    public void resetAutoAim() {
+        rotationPID.reset();
+        rotationSpeed = 0;
     }
 
-    private static double normalizeDeg(double deg) {
-        deg %= 360.0;
-        if (deg > 180.0) deg -= 360.0;
-        if (deg <= -180.0) deg += 360.0;
-        return deg;
-    }
-
-    public int getRotationTicks() { return turretRotationTicks; }
-
-    public double getTurretAngleDeg() {
-        return ROTATION_DIRECTION * turretRotationTicks / ROTATION_TICKS_PER_REV * 360.0;
-    }
-
-    public double getTargetTurretAngleDeg() {
-        return targetTurretAngleDeg;
-    }
-
-    public double getDistanceToTargetCm() {
-        return distanceToTargetCm;
+    public double getTurretAngle() {
+        return rotationMotor.getCurrentPosition() * 360.0 / (TICKS_PER_MOTOR_REV * GEAR_RATIO);
     }
 
     // Viteza absoluta in ticks/s
