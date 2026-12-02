@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.Util;
 public final class RobotConfig {
     private RobotConfig() {}
 
-    public enum TeamColor {
+    public enum Alliance {
         RED,
         BLUE
     }
@@ -16,7 +16,7 @@ public final class RobotConfig {
 
     public static final int TEAM_NUMBER = 25145;
     public static final String TEAM_NAME = "ILC Robotix";
-    public static TeamColor TEAM_COLOR = TeamColor.BLUE;
+    public static Alliance ALLIANCE = Alliance.BLUE;
 
     public static final String SOFTWARE_VERSION = "0.1.0";
     public static SoftwareType SOFTWARE_TYPE = SoftwareType.DEBUG;
@@ -32,14 +32,12 @@ public final class RobotConfig {
     public static final String HOOD_SERVO = "hoodServo";
     public static final String PINPOINT = "pinpoint";
 
-    public static String description() {
-        return String.format(
-                "FTC Team %d | %s | %s Alliance | %s Build | v%s",
-                TEAM_NUMBER,
+    public static void logShortInfo(Logger logger) {
+        logger.info(
+                "%s #%s | %s Build | v%s",
                 TEAM_NAME,
-                TEAM_COLOR,
+                TEAM_NUMBER,
                 SOFTWARE_TYPE,
-                SOFTWARE_VERSION
-        );
+                SOFTWARE_VERSION);
     }
 }
