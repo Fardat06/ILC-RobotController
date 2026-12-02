@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Util.Logger;
+import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
 public class ChassisSubsystem extends Subsystem {
     public static double STRAFE_MULTIPLIER = 1.1;
@@ -31,10 +32,10 @@ public class ChassisSubsystem extends Subsystem {
     public ChassisSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger);
         logger.infoLine("Initializing Chassis subsystem");
-        frontLeft = getHardware(DcMotor.class, "frontLeft");
-        backLeft = getHardware(DcMotor.class, "backLeft");
-        frontRight = getHardware(DcMotor.class, "frontRight");
-        backRight = getHardware(DcMotor.class, "backRight");
+        frontLeft = getHardware(DcMotor.class, RobotConfig.FRONT_LEFT);
+        backLeft = getHardware(DcMotor.class,RobotConfig.BACK_LEFT);
+        frontRight = getHardware(DcMotor.class, RobotConfig.FRONT_RIGHT);
+        backRight = getHardware(DcMotor.class, RobotConfig.BACK_RIGHT);
     }
 
     @Override

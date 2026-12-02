@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Logger;
+import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
 public class TurretSubsystem extends Subsystem {
     private static final double HOOD_CENTER = 0.5;
@@ -45,10 +46,10 @@ public class TurretSubsystem extends Subsystem {
     public TurretSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger, Requirement.OPTIONAL);
         logger.infoLine("Initializing Turret Subsystem");
-        flywheelMotor = getHardware(DcMotorEx.class, "turretMotor");
-        flywheelMotor2 = getHardware(DcMotorEx.class, "turretMotor1");
-        rotationMotor = getHardware(DcMotorEx.class, "rotationMotor");
-        hoodServo = getHardware(Servo.class, "hoodServo");
+        flywheelMotor = getHardware(DcMotorEx.class, RobotConfig.TURRET_MOTOR);
+        flywheelMotor2 = getHardware(DcMotorEx.class, RobotConfig.TURRET_MOTOR1);
+        rotationMotor = getHardware(DcMotorEx.class, RobotConfig.ROTATION_MOTOR);
+        hoodServo = getHardware(Servo.class, RobotConfig.HOOD_SERVO);
     }
 
     @Override

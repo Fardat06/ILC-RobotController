@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Util.Logger;
+import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
 public class PinpointSubsystem extends Subsystem {
     GoBildaPinpointDriver pinpoint;
@@ -16,7 +17,7 @@ public class PinpointSubsystem extends Subsystem {
 
     @Override
     public void onInit() {
-        pinpoint = getHardware(GoBildaPinpointDriver.class, "pinpoint");
+        pinpoint = getHardware(GoBildaPinpointDriver.class, RobotConfig.PINPOINT);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setOffsets(1.1396607076089214, 2.3961534274844674, DistanceUnit.INCH);
         pinpoint.resetPosAndIMU();

@@ -21,6 +21,17 @@ public final class RobotConfig {
     public static final String SOFTWARE_VERSION = "0.1.0";
     public static SoftwareType SOFTWARE_TYPE = SoftwareType.DEBUG;
 
+    public static final String FRONT_LEFT = "frontLeft";
+    public static final String BACK_LEFT = "backLeft";
+    public static final String FRONT_RIGHT = "frontRight";
+    public static final String BACK_RIGHT = "backRight";
+    public static final String INTAKE_MOTOR = "intake";
+    public static final String TURRET_MOTOR = "turretMotor";
+    public static final String TURRET_MOTOR1 = "turretMotor1";
+    public static final String ROTATION_MOTOR = "rotationMotor";
+    public static final String HOOD_SERVO = "hoodServo";
+    public static final String PINPOINT = "pinpoint";
+
     public static void logShortInfo(Logger logger) {
         logger.info(
                 "%s #%s | %s Build | v%s",
