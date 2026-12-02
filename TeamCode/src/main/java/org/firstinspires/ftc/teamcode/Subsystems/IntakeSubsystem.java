@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Logger;
+import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
 public class IntakeSubsystem extends Subsystem {
     public static double DESIRED_POWER = 1.0;
@@ -14,7 +15,7 @@ public class IntakeSubsystem extends Subsystem {
     public IntakeSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger);
         logger.infoLine("Initializing Intake subsystem");
-        intakeMotor = getHardware(DcMotor.class, "intake");
+        intakeMotor = getHardware(DcMotor.class, RobotConfig.INTAKE_MOTOR);
 
     }
 
