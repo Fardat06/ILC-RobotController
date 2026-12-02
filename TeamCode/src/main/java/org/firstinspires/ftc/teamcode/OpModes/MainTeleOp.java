@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadInput;
+import org.firstinspires.ftc.teamcode.Util.World;
 
 @TeleOp(name = "Main TeleOp")
 public class MainTeleOp extends CustomOpMode {
@@ -52,7 +53,8 @@ public class MainTeleOp extends CustomOpMode {
             autoAim = !autoAim;
         if (autoAim) {
             robot.turret.autoAim(
-                    57.0, 52.0,
+                    World.TARGETX,
+                    World.TARGETY,
                     robot.pinpoint.getX(), robot.pinpoint.getY(),
                     robot.pinpoint.getHeadingDegrees());
         } else {
