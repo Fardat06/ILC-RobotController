@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.Robot.Robot;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadManager;
 import org.firstinspires.ftc.teamcode.Util.Logger;
+import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
 public abstract  class CustomOpMode extends OpMode {
     protected Logger logger;
@@ -16,6 +17,7 @@ public abstract  class CustomOpMode extends OpMode {
     @Override
     public final void init() {
         logger = new Logger(telemetry);
+        RobotConfig.logShortInfo(logger);
 
         gm1 = new GamepadManager(gamepad1);
         gm2 = new GamepadManager(gamepad2);

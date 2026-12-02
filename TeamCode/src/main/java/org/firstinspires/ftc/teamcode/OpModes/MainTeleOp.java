@@ -74,6 +74,3 @@ public class MainTeleOp extends CustomOpMode {
         }
     }
 }
-
-// 252 * 360 / 90
-// -247 * 360 / -20
