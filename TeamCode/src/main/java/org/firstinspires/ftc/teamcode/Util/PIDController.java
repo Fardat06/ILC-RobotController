@@ -18,6 +18,12 @@ public class PIDController {
         reset();
     }
 
+    private double maxIntegralOutput = Double.MAX_VALUE;
+
+    public void setMaxIntegralOuput(double max) {
+        this.maxIntegralOutput = max;
+    }
+
     public double calculate(double target, double current) {
         double error = target - current;
 
@@ -25,6 +31,10 @@ public class PIDController {
         double dt = (currentTime - lastTime) / 1e9;
 
         integral += error * dt;
+        if (kI != 0) {
+            double limit = maxIntegralOutput / Math.abs(kI);
+            integral = Math.max(-limit, Math.min(limit, integral));
+        }
 
         double derivative = 0;
         if (dt > 0) {

@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadInput;
-import org.firstinspires.ftc.teamcode.Util.World;
 
 @TeleOp(name = "Main TeleOp")
 public class MainTeleOp extends CustomOpMode {
@@ -34,13 +33,12 @@ public class MainTeleOp extends CustomOpMode {
         int hoodDir = gm1.getDirectionDown(GamepadInput.DpadUp, GamepadInput.DpadDown);
         robot.turret.adjustHood(0.01 * hoodDir);
         logger.debug(
-                "Turret: speed=%.2f, hood=%.4f, velocity=%.2f ticks/s (%.0f RPM)",
-                robot.turret.getSpeed(),
-                robot.turret.getHoodPosition(),
-                robot.turret.getFlywheelVelocity(),
-                robot.turret.getFlywheelRpm()
+                "Turret: target=%.0f RPM, actual=%.0f RPM, power=%.2f, hood=%.4f",
+                robot.turret.getTargetRpm(),
+                robot.turret.getFlywheelRpm(),
+                robot.turret.getFlywheelPower(),
+                robot.turret.getHoodPosition()
         );
-
 
         logger.debug(
                 "Pinpoint: X=%.2f cm, Y=%.2f cm, Heading=%.2f°",
@@ -85,7 +83,7 @@ public class MainTeleOp extends CustomOpMode {
             logger.infoLine("==== Testing Mode ====");
 
             int speedDir = gm1.getDirectionJustDown(GamepadInput.DpadRight, GamepadInput.DpadLeft);
-            robot.turret.adjustSpeed(speedDir * 0.02);
+            robot.turret.adjustRpm(speedDir * 100);
 
             int intakeDir = gm1.getDirectionJustDown(GamepadInput.RightTrigger, GamepadInput.LeftTrigger);
             IntakeSubsystem.DESIRED_POWER = Algebra.clamp(-1.0, 1.0, IntakeSubsystem.DESIRED_POWER + intakeDir * 0.1);

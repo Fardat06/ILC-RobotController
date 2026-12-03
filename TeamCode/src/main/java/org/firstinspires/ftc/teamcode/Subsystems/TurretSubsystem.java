@@ -12,33 +12,16 @@ import org.firstinspires.ftc.teamcode.Util.PIDController;
 import org.firstinspires.ftc.teamcode.Util.World;
 
 public class TurretSubsystem extends Subsystem {
-    private static final double HOOD_CENTER = 0.5;
-    private static final double HOOD_RANGE = 0.08;
-
-    private static final boolean SECOND_MOTOR_HAS_ENCODER = false;
-
-    private static final double MIN_ANGLE_DEG = -80.0;
-    private static final double MAX_ANGLE_DEG = 80.0;
-    private static final double MIN_ANGLE = Math.toRadians(MIN_ANGLE_DEG);
-    private static final double MAX_ANGLE = Math.toRadians(MAX_ANGLE_DEG);
-    private static final double TICKS_PER_REV = 1860.0;
-
-    private double speed = 0.0;
-    private double rotationSpeed = 0.0;
-
-    private final PIDController rotationPID = new PIDController(0.4584, 0.0, 0.0); // TODO: Play with values
-
-    private final DcMotorEx flywheelMotor;
+    private final DcMotorEx flywheelMotor1;
     private final DcMotorEx flywheelMotor2;
     private final DcMotorEx rotationMotor;
     private final Servo hoodServo;
 
-    private double hoodPosition = 0.0;
 
     public TurretSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger, Requirement.OPTIONAL);
         logger.infoLine("Initializing Turret Subsystem");
-        flywheelMotor = getHardware(DcMotorEx.class, RobotConfig.TURRET_MOTOR);
+        flywheelMotor1 = getHardware(DcMotorEx.class, RobotConfig.TURRET_MOTOR);
         flywheelMotor2 = getHardware(DcMotorEx.class, RobotConfig.TURRET_MOTOR1);
         rotationMotor = getHardware(DcMotorEx.class, RobotConfig.ROTATION_MOTOR);
         hoodServo = getHardware(Servo.class, RobotConfig.HOOD_SERVO);
@@ -46,22 +29,19 @@ public class TurretSubsystem extends Subsystem {
 
     @Override
     public void onInit() {
-        flywheelMotor.setDirection(DcMotor.Direction.FORWARD);
-        flywheelMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        flywheelMotor.setPower(speed);
+        flywheelMotor1.setDirection(DcMotor.Direction.FORWARD);
+        flywheelMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        flywheelMotor1.setPower(0.0);
+        flywheelMotor1.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        flywheelMotor1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        flywheelMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        flywheelMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-        // Al doilea motor. Daca cele doua motoare sunt montate fata in fata,
-        // are nevoie de REVERSE ca sa se invarta in acelasi sens fizic.
-        // Daca se lupta unul cu altul, schimba in FORWARD.
         flywheelMotor2.setDirection(DcMotor.Direction.REVERSE);
         flywheelMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        flywheelMotor2.setPower(speed);
-
+        flywheelMotor2.setPower(0.0);
         flywheelMotor2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheelMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        flywheelPID.setMaxIntegralOuput(0.15);
 
         rotationMotor.setDirection(DcMotor.Direction.REVERSE);
         rotationMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -74,20 +54,23 @@ public class TurretSubsystem extends Subsystem {
 
     @Override
     public void onLoop() {
-        flywheelMotor.setPower(speed);
-        flywheelMotor2.setPower(speed);
+        flywheelPower = computeFlywheelPower();
+        flywheelMotor1.setPower(flywheelPower);
+        flywheelMotor2.setPower(flywheelPower);
         rotationMotor.setPower(rotationSpeed);
     }
 
     @Override
     public void onStop() {
-        speed = 0.0;
+        targetRpm = 0.0;
+        flywheelPower = 0.0;
         rotationSpeed = 0.0;
-        flywheelMotor.setPower(0.0);
+        flywheelMotor1.setPower(0.0);
         flywheelMotor2.setPower(0.0);
         rotationMotor.setPower(0.0);
     }
 
+    // Aiming
     public double desiredAngle;
     public double angleError;
 
@@ -116,23 +99,16 @@ public class TurretSubsystem extends Subsystem {
         rotationSpeed = 0;
     }
 
-    public double getTurretAngle() {
-        return rotationMotor.getCurrentPosition() * 2.0 * Math.PI / TICKS_PER_REV;
-    }
+    // Rotation
+    private static final double TURRET_TICKS_PER_REV = 1860.0;
 
-    public double getTurretAngleDeg() {
-        return Math.toDegrees(getTurretAngle());
-    }
+    private static final double MIN_ANGLE_DEG = -80.0;
+    private static final double MAX_ANGLE_DEG = 80.0;
+    private static final double MIN_ANGLE = Math.toRadians(MIN_ANGLE_DEG);
+    private static final double MAX_ANGLE = Math.toRadians(MAX_ANGLE_DEG);
 
-    // Viteza absoluta in ticks/s
-    private double readFlywheelVelocity() {
-        double v1 = Math.abs(flywheelMotor.getVelocity());
-        if (!SECOND_MOTOR_HAS_ENCODER)
-            return v1;
-
-        double v2 = Math.abs(flywheelMotor2.getVelocity());
-        return (v1 + v2) / 2.0;
-    }
+    private double rotationSpeed = 0.0;
+    private final PIDController rotationPID = new PIDController(0.4584, 0.0, 0.0); // TODO: Play with values
 
     public int getRotationTicks() {
         return rotationMotor.getCurrentPosition();
@@ -142,23 +118,12 @@ public class TurretSubsystem extends Subsystem {
         return rotationSpeed;
     }
 
-    public double getFlywheelVelocity() {
-        return readFlywheelVelocity();
+    public double getTurretAngle() {
+        return rotationMotor.getCurrentPosition() * 2.0 * Math.PI / TURRET_TICKS_PER_REV;
     }
 
-    public double getFlywheelRpm() {
-        return readFlywheelVelocity() * 60.0 / TICKS_PER_REV;
-    }
-
-    public void adjustSpeed(double increment) {
-        if (!isAvailable())
-            return;
-
-        setSpeed(speed + increment);
-    }
-
-    public void adjustRotationSpeed(double increment) {
-        setRotationSpeed(rotationSpeed + increment);
+    public double getTurretAngleDeg() {
+        return Math.toDegrees(getTurretAngle());
     }
 
     public void setRotationSpeed(double value) {
@@ -174,22 +139,77 @@ public class TurretSubsystem extends Subsystem {
         rotationSpeed = Algebra.clamp(-1.0, 1.0, value);
     }
 
-    public void setSpeed(double value) {
+    // Flywheel
+    private static final double TICKS_PER_MOTOR_REV = 28.0;
+    private static final double FLYWHEEL_GEAR_RATIO = 5.0;
+    private static final double FLYWHEEL_TICKS_PER_REV = TICKS_PER_MOTOR_REV * FLYWHEEL_GEAR_RATIO;
+
+    // TODO: spin at full power, read the max ticks/s from the log, put it here
+    private static final double FLYWHEEL_MAX_TPS = 2800.0;
+    private static final double FLYWHEEL_KF = 1.0 / FLYWHEEL_MAX_TPS;
+    private final PIDController flywheelPID = new PIDController(0.0002,  0.0002, 0.0);
+
+    private double targetRpm = 0.0;
+    private double flywheelPower = 0.0;
+
+    // Viteza absoluta in ticks/s
+    public double getFlywheelVelocity() {
+        double v1 = Math.abs(flywheelMotor1.getVelocity());
+        double v2 = Math.abs(flywheelMotor2.getVelocity());
+        if (v2 < 0.5 * v1)
+            return v1;
+        return (v1 + v2) / 2.0;
+    }
+
+    public double getFlywheelRpm() {
+        return getFlywheelVelocity() * 60.0 / FLYWHEEL_TICKS_PER_REV;
+    }
+
+    public double getTargetRpm() {
+        return targetRpm;
+    }
+
+    public double getFlywheelPower() {
+        return flywheelPower;
+    }
+
+    public void setFlywheelRPM(double rpm) {
         if (!isAvailable())
             return;
 
-        speed = Algebra.clamp(-1.0, 1.0, value);
+        targetRpm = Math.max(0.0, rpm);
     }
 
-    public double getSpeed() {
-        return speed;
-    }
-
-    public void adjustHood(double increment) {
-        if (!isAvailable())
+    public void adjustRpm(double increment) {
+        if (increment == 0)
             return;
-        setHoodPosition(hoodPosition + increment);
-        hoodServo.setPosition(hoodPosition);
+
+        setFlywheelRPM(targetRpm + increment);
+    }
+
+    public boolean isFlywheelAtSpeed(double toleranceRpm) {
+        return targetRpm > 0 && Math.abs(getFlywheelRpm() - targetRpm) <= toleranceRpm;
+    }
+
+    private double computeFlywheelPower() {
+        double targetTps = targetRpm * FLYWHEEL_TICKS_PER_REV / 60.0;
+        if (targetTps <= 0) {
+            flywheelPID.reset();
+            return 0.0;
+        }
+
+        double power = FLYWHEEL_KF * targetTps + flywheelPID.calculate(targetTps, getFlywheelVelocity());
+        return Algebra.clamp(0.0, 1.0, power);
+    }
+
+    // Hood
+    private static final double HOOD_CENTER = 0.5;
+    private static final double HOOD_RANGE = 0.08;
+
+    private double hoodPosition = 0.0;
+
+    public double getHoodPosition() {
+        return hoodPosition;
     }
 
     public void setHoodPosition(double pos) {
@@ -200,9 +220,70 @@ public class TurretSubsystem extends Subsystem {
                 HOOD_CENTER - HOOD_RANGE / 2.0,
                 HOOD_CENTER + HOOD_RANGE / 2.0,
                 pos);
+        hoodServo.setPosition(hoodPosition);
     }
 
-    public double getHoodPosition() {
-        return hoodPosition;
+    public void adjustHood(double increment) {
+        if (!isAvailable())
+            return;
+
+        setHoodPosition(hoodPosition + increment);
+    }
+
+    // Shooting
+    public void autoShoot(double robotX, double robotY) {
+        if (!isAvailable())
+            return;
+
+        double dx = World.getTargetX() - robotX;
+        double dy = World.getTargetY() - robotY;
+        double dist = Math.sqrt(dx * dx + dy * dy);
+
+        ShootParam param = getShootParam(dist);
+        setFlywheelRPM(param.flywheelRPM);
+        setHoodPosition(param.hoodPosition);
+    }
+
+    private static class ShootParam {
+        final double distance;
+        final double flywheelRPM;
+        final double hoodPosition;
+
+        ShootParam(double distance, double flywheelRpm, double hoodPosition) {
+            this.distance = distance;
+            this.flywheelRPM = flywheelRpm;
+            this.hoodPosition = hoodPosition;
+        }
+    }
+
+    // TODO: fill in actual values
+    private static final ShootParam[] SHOOT_TABLE = {
+            new ShootParam(24, 1200, 0.47),
+            new ShootParam(36, 1400, 0.48),
+            new ShootParam(48, 1600, 0.50),
+            new ShootParam(60, 1800, 0.52),
+            new ShootParam(72, 2000, 0.54)
+    };
+
+    private ShootParam getShootParam(double distance) {
+        int last = SHOOT_TABLE.length - 1;
+        if (distance <= SHOOT_TABLE[0].distance)
+            return SHOOT_TABLE[0];
+        if (distance >= SHOOT_TABLE[last].distance)
+            return SHOOT_TABLE[last];
+
+        for (int i = 0; i < last; i++) {
+            ShootParam a = SHOOT_TABLE[i];
+            ShootParam b = SHOOT_TABLE[i + 1];
+
+            if (distance >= a.distance && distance <= b.distance) {
+                double t = (distance - a.distance) / (b.distance - a.distance);
+                double rpm = a.flywheelRPM + t * (b.flywheelRPM - a.flywheelRPM);
+                double hood = a.hoodPosition + t * (b.hoodPosition - a.hoodPosition);
+                return new ShootParam(distance, rpm, hood);
+            }
+        }
+
+        return SHOOT_TABLE[last];
     }
 }

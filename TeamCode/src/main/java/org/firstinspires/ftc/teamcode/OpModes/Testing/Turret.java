@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Subsystems.TurretSubsystem;
-import org.firstinspires.ftc.teamcode.Util.Config.Option;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadInput;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadManager;
 import org.firstinspires.ftc.teamcode.Util.Logger;
@@ -39,7 +38,7 @@ public class Turret extends OpMode {
             turretSubsystem.adjustHood(hoodAdjustment * 0.3);
 
             turretSubsystem.loop();
-            logger.debug("speed=%.2f, hood=%.2f", turretSubsystem.getSpeed(), turretSubsystem.getHoodPosition());
+            logger.debug("speed=%.2f, hood=%.2f", turretSubsystem.getFlywheelSpeed(), turretSubsystem.getHoodPosition());
         }
 
         gamepad.update();

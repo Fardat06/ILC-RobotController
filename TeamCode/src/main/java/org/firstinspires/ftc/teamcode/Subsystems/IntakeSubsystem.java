@@ -77,9 +77,11 @@ public class IntakeSubsystem extends Subsystem {
     public void adjustPower(double increment) {
         setPower(power + increment);
     }
+
     public double getPower() {
         return power;
     }
+
     public void setPower(double newPower) {
         power = Algebra.clamp(-1.0, 1.0, newPower);
     }
