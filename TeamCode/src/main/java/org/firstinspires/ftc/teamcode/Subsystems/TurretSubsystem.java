@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 import org.firstinspires.ftc.teamcode.Util.PIDController;
+import org.firstinspires.ftc.teamcode.Util.World;
 
 public class TurretSubsystem extends Subsystem {
     private static final double HOOD_CENTER = 0.5;
@@ -18,14 +19,12 @@ public class TurretSubsystem extends Subsystem {
 
     private static final double MIN_ANGLE = -180.0;
     private static final double MAX_ANGLE = 180.0;
-
-    private static final double TICKS_PER_MOTOR_REV = 28.0;
-    private static final double GEAR_RATIO = 5.0;
+    private static final double TICKS_PER_REV = 1860.0;
 
     private double speed = 0.0;
     private double rotationSpeed = 0.0;
 
-    private final PIDController rotationPID = new PIDController(0.02, 0.0, 0.0); // TODO: Play with values
+    private final PIDController rotationPID = new PIDController(0.4584, 0.0, 0.0); // TODO: Play with values
     private int turretRotationTicks = 0;
     private double turretRotationAngle = 0.0;
 
@@ -90,18 +89,26 @@ public class TurretSubsystem extends Subsystem {
         rotationMotor.setPower(0.0);
     }
 
+    public double desiredAngle;
+    public double angleError;
+
     public void autoAim(double robotX, double robotY, double robotHeading) {
         if (!isAvailable())
             return;
 
-        double angleToTarget = Math.atan2(World.getTargetY() - robotY, World.getTargetX() - robotX);
-        double desiredAngle = angleToTarget - robotHeading;
+        double dx = World.getTargetX() - robotX;
+        double dy = World.getTargetY() - robotY;
+
+        double angleToTarget = Math.atan2(dy, dx);
+        desiredAngle = angleToTarget - robotHeading;
         desiredAngle = Math.atan2(Math.sin(desiredAngle), Math.cos(desiredAngle));
-        desiredAngle = Algebra.clamp(MIN_ANGLE, MAX_ANGLE, Math.toDegrees(desiredAngle));
 
         double currentAngle = getTurretAngle();
-        double error = desiredAngle - currentAngle;
-        double power = rotationPID.calculate(error, 0);
+
+        angleError = desiredAngle - currentAngle;
+        angleError = Math.atan2(Math.sin(angleError), Math.cos(angleError));
+
+        double power = rotationPID.calculate(angleError, 0);
         setRotationSpeed(power);
     }
 
@@ -111,7 +118,11 @@ public class TurretSubsystem extends Subsystem {
     }
 
     public double getTurretAngle() {
-        return rotationMotor.getCurrentPosition() * 360.0 / (TICKS_PER_MOTOR_REV * GEAR_RATIO);
+        return rotationMotor.getCurrentPosition() * 2.0 * Math.PI / TICKS_PER_REV;
+    }
+
+    public double getTurretAngleDeg() {
+        return Math.toDegrees(getTurretAngle());
     }
 
     // Viteza absoluta in ticks/s
@@ -122,6 +133,14 @@ public class TurretSubsystem extends Subsystem {
 
         double v2 = Math.abs(flywheelMotor2.getVelocity());
         return (v1 + v2) / 2.0;
+    }
+
+    public int getRotationTicks() {
+        return rotationMotor.getCurrentPosition();
+    }
+
+    public double getRotationSpeed() {
+        return rotationSpeed;
     }
 
     public double getFlywheelVelocity() {

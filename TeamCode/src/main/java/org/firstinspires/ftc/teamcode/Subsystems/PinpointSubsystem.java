@@ -42,6 +42,14 @@ public class PinpointSubsystem extends Subsystem {
         return pinpoint.getPosY(DistanceUnit.CM);
     }
 
+    public double getHeading() {
+        if (!isAvailable())
+            return 0.0;
+
+        return pinpoint.getHeading(AngleUnit.RADIANS);
+    }
+
+
     public double getHeadingDegrees() {
         if (!isAvailable())
             return 0.0;

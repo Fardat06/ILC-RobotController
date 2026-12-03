@@ -46,13 +46,13 @@ public class MainTeleOp extends CustomOpMode {
                 "Pinpoint: X=%.2f cm, Y=%.2f cm, Heading=%.2f°",
                 robot.pinpoint.getX(),
                 robot.pinpoint.getY(),
-                robot.pinpoint.getHeading()
+                robot.pinpoint.getHeadingDegrees()
         );
 
         if (gm1.isJustDown(GamepadInput.RightStickButton))
             autoAim = !autoAim;
         if (autoAim) {
-            robot.turret.autoAim(robot.pinpoint.getX(), robot.pinpoint.getY(), robot.pinpoint.getHeadingDegrees());
+            robot.turret.autoAim(robot.pinpoint.getX(), robot.pinpoint.getY(), robot.pinpoint.getHeading());
         } else {
             robot.turret.resetAutoAim();
 
@@ -69,9 +69,9 @@ public class MainTeleOp extends CustomOpMode {
         if (autoAim) {
             logger.debug(
                     "AutoAim: Desired=%.2f° | Actual=%.2f° | Error=%.2f°",
-                    robot.turret.desiredAngle,
-                    robot.turret.getTurretAngle(),
-                    robot.turret.angleError
+                    Math.toDegrees(robot.turret.desiredAngle),
+                    robot.turret.getTurretAngleDeg(),
+                    Math.toDegrees(robot.turret.angleError)
             );
         }
 
