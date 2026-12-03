@@ -7,6 +7,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
+import org.firstinspires.ftc.teamcode.Util.World;
 
 public class PinpointSubsystem extends Subsystem {
     GoBildaPinpointDriver pinpoint;
@@ -21,6 +22,12 @@ public class PinpointSubsystem extends Subsystem {
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setOffsets(1.1396607076089214, 2.3961534274844674, DistanceUnit.INCH);
         pinpoint.resetPosAndIMU();
+
+        try { Thread.sleep(300); } catch (InterruptedException ignored) { } // IMU recalibration
+
+        pinpoint.setPosX(World.getStartX(), DistanceUnit.INCH);
+        pinpoint.setPosY(World.getStartY(), DistanceUnit.INCH);
+        pinpoint.setHeading(World.getStartHeadingDeg(), AngleUnit.DEGREES);
     }
 
     @Override
@@ -32,14 +39,14 @@ public class PinpointSubsystem extends Subsystem {
         if (!isAvailable())
             return 0.0;
 
-        return pinpoint.getPosX(DistanceUnit.CM);
+        return pinpoint.getPosX(DistanceUnit.INCH);
     }
 
     public double getY() {
         if (!isAvailable())
             return 0.0;
 
-        return pinpoint.getPosY(DistanceUnit.CM);
+        return pinpoint.getPosY(DistanceUnit.INCH);
     }
 
     public double getHeading() {
@@ -48,7 +55,6 @@ public class PinpointSubsystem extends Subsystem {
 
         return pinpoint.getHeading(AngleUnit.RADIANS);
     }
-
 
     public double getHeadingDegrees() {
         if (!isAvailable())
