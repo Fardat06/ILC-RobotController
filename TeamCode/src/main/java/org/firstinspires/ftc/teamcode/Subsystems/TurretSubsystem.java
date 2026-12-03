@@ -17,16 +17,16 @@ public class TurretSubsystem extends Subsystem {
 
     private static final boolean SECOND_MOTOR_HAS_ENCODER = false;
 
-    private static final double MIN_ANGLE = -180.0;
-    private static final double MAX_ANGLE = 180.0;
+    private static final double MIN_ANGLE_DEG = -80.0;
+    private static final double MAX_ANGLE_DEG = 80.0;
+    private static final double MIN_ANGLE = Math.toRadians(MIN_ANGLE_DEG);
+    private static final double MAX_ANGLE = Math.toRadians(MAX_ANGLE_DEG);
     private static final double TICKS_PER_REV = 1860.0;
 
     private double speed = 0.0;
     private double rotationSpeed = 0.0;
 
     private final PIDController rotationPID = new PIDController(0.4584, 0.0, 0.0); // TODO: Play with values
-    private int turretRotationTicks = 0;
-    private double turretRotationAngle = 0.0;
 
     private final DcMotorEx flywheelMotor;
     private final DcMotorEx flywheelMotor2;
@@ -74,8 +74,6 @@ public class TurretSubsystem extends Subsystem {
 
     @Override
     public void onLoop() {
-        turretRotationTicks = rotationMotor.getCurrentPosition();
-
         flywheelMotor.setPower(speed);
         flywheelMotor2.setPower(speed);
         rotationMotor.setPower(rotationSpeed);
@@ -166,6 +164,12 @@ public class TurretSubsystem extends Subsystem {
     public void setRotationSpeed(double value) {
         if (!isAvailable())
             return;
+
+        double currentAngle = getTurretAngle();
+        if (currentAngle >= MAX_ANGLE && value > 0)
+            value = 0;
+        if (currentAngle <= MIN_ANGLE && value < 0)
+            value = 0;
 
         rotationSpeed = Algebra.clamp(-1.0, 1.0, value);
     }
