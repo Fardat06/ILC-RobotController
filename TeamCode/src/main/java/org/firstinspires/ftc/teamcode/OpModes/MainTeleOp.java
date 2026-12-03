@@ -24,7 +24,7 @@ public class MainTeleOp extends CustomOpMode {
         double x = gamepad1.left_stick_x;
         double rotation = gamepad1.right_stick_x;
         double speedMultiplier = slowMode ? 0.3 : 1.0;
-        robot.chassis.drive(y, x, rotation, speedMultiplier);
+        robot.chassis.driveRobotCentric(y, x, rotation, speedMultiplier);
         logger.debug(
                 "Chassis: y=%.2f x=%.2f rotation=%.2f",
                 y, x, rotation

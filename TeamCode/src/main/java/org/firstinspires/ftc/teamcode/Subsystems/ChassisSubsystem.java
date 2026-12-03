@@ -76,30 +76,42 @@ public class ChassisSubsystem extends Subsystem {
         smoothRotation = 0.0;
     }
 
-    public void drive(double y, double x, double rotation, double speedMultiplier) {
+    public void driveRobotCentric(double y, double x, double rotation, double speedMultiplier) {
         if (!isAvailable())
             return;
-
-        y = applyDeadzone(y);
-        x = applyDeadzone(x) * STRAFE_MULTIPLIER;
-        rotation = applyDeadzone(rotation);
 
         y = applyCurve(y, DRIVE_EXPONENT);
         x = applyCurve(x, DRIVE_EXPONENT);
         rotation = applyCurve(rotation, ROTATION_EXPONENT);
 
-        smoothY = smooth(smoothY, y,  Math.abs(y) < Math.abs(smoothY) || smoothY * y < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
-        smoothX = smooth(smoothX, x,  Math.abs(x) < Math.abs(smoothX) || smoothX * x < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
+        setDrivePowers(y, x * STRAFE_MULTIPLIER, rotation, speedMultiplier);
+    }
+
+    public void driveFieldCentric(double y, double x, double rotation, double speedMultiplier, double robotHeading) {
+        if (!isAvailable())
+            return;
+
+        y = applyCurve(applyDeadzone(y), DRIVE_EXPONENT);
+        x = applyCurve(applyDeadzone(x), DRIVE_EXPONENT);
+        rotation = applyCurve(applyDeadzone(rotation), ROTATION_EXPONENT);
+
+        double cos = Math.cos(-robotHeading);
+        double sin = Math.sin(-robotHeading);
+        double robotX = x * cos - y * sin;
+        double robotY = x * sin + y * cos;
+
+        setDrivePowers(robotY, robotX * STRAFE_MULTIPLIER, rotation, speedMultiplier);
+    }
+
+    private void setDrivePowers(double y, double x, double rotation, double speedMultiplier) {
+        smoothY = smooth(smoothY, y, Math.abs(y) < Math.abs(smoothY) || smoothY * y < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
+        smoothX = smooth(smoothX, x, Math.abs(x) < Math.abs(smoothX) || smoothX * x < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
         smoothRotation = smooth(smoothRotation, rotation, Math.abs(rotation) < Math.abs(smoothRotation) || smoothRotation * rotation < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
 
-        y = smoothY;
-        x = smoothX;
-        rotation = smoothRotation;
-
-        double fl = y + x + rotation;
-        double bl = y - x + rotation;
-        double fr = y - x - rotation;
-        double br = y + x - rotation;
+        double fl = smoothY + smoothX + smoothRotation;
+        double bl = smoothY - smoothX + smoothRotation;
+        double fr = smoothY - smoothX - smoothRotation;
+        double br = smoothY + smoothX - smoothRotation;
 
         double denominator = Math.max(
                 1.0,
