@@ -46,7 +46,7 @@ public class MainTeleOp extends CustomOpMode {
                 "Pinpoint: X=%.2f cm, Y=%.2f cm, Heading=%.2f°",
                 robot.pinpoint.getX(),
                 robot.pinpoint.getY(),
-                robot.pinpoint.getHeadingDegrees()
+                robot.pinpoint.getHeading()
         );
 
         if (gm1.isJustDown(GamepadInput.RightStickButton))
@@ -59,7 +59,25 @@ public class MainTeleOp extends CustomOpMode {
             double turretDir = gm2.getStickPos(GamepadInput.LeftStickX);
             robot.turret.setRotationSpeed(0.5 * turretDir);
         }
-        logger.debug("Turret ticks=%d angle=%.1f°", robot.turret.getRotationTicks(), robot.turret.getTurretAngleDeg());
+        logger.debug(
+                "Turret: Ticks=%d | Angle=%.2f° | Power=%.3f | Mode=%s",
+                robot.turret.getRotationTicks(),
+                robot.turret.getTurretAngleDeg(),
+                robot.turret.getRotationSpeed(),
+                autoAim ? "AUTO" : "MANUAL"
+        );
+        if (autoAim) {
+            logger.debug(
+                    "AutoAim: Desired=%.2f° | Actual=%.2f° | Error=%.2f°",
+                    robot.turret.desiredAngle,
+                    robot.turret.getTurretAngle(),
+                    robot.turret.angleError
+            );
+        }
+
+        if (gm2.isJustDown(GamepadInput.LeftTrigger)) {
+            robot.intake.toggleFlowerIntake();
+        }
 
         if (gm1.isJustDown(GamepadInput.Back))
             testingMode = !testingMode;
