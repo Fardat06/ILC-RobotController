@@ -7,6 +7,22 @@ public final class World {
 
     public static final double START_X = 22;
     public static final double START_Y = 132;
+
+    public static final double START_X_R_Close = 55.4;
+    public static final double START_Y_R_Close = 8.5;
+
+
+//    START POSE - FAR, PT CA E FLOWER, ROBOTUL O SA FIE LANGA FLOWER PE ACC TILE, DAR DOAR PE AL 3 LEA
+    public static final double START_X_R_Far = 62;
+    public static final double START_Y_R_Far = 133;
+
+
+    public static final double START_X_B_Close = 86;
+    public static final double START_Y_B_Close = 133;
+
+
+    public static final double START_X_B_Far =79;
+    public static final double START_Y_B_Far = 8.5;
     public static final double START_HEADING_DEG = -90.0;
 
     public static double getStartX() {
