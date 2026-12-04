@@ -165,7 +165,10 @@ public class NewTeleOp extends CustomOpMode {
         double robotX = robot.pinpoint.getX();
         double robotY = robot.pinpoint.getY();
         logger.debug(
-                "World: targetX=%.2f targetY=%.2f",
+                "World: startX=%.2f startY=%.2f startHeading=%.2f targetX=%.2f targetY=%.2f",
+                World.getStartX(),
+                World.getStartY(),
+                World.getStartHeadingDeg(),
                 World.getTargetX(robotX),
                 World.getTargetY(robotY));
     }

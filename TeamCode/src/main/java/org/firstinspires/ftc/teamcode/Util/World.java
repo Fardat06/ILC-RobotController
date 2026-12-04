@@ -10,101 +10,110 @@ public final class World {
 
     public MatchPhase matchPhase = MatchPhase.AUTO;
 
-    public static final double START_X_R_Close = 55.4;
-    public static final double START_Y_R_Close = 8.5;
+    public static final double START_X_RED_CLOSE = 55.4;
+    public static final double START_Y_RED_CLOSE = 8.5;
 
 
-    public static final double START_X_R_Far = 62;
-    public static final double START_Y_R_Far = 133;
+    public static final double START_X_RED_FAR = 62;
+    public static final double START_Y_RED_FAR = 133;
 
 
-    public static final double START_X_B_Close = 86;
-    public static final double START_Y_B_Close = 133;
+    public static final double START_X_BLUE_CLOSE = 86;
+    public static final double START_Y_BLUE_CLOSE = 133;
 
-    public static final double START_X_B_Far =79;
-    public static final double START_Y_B_Far = 8.5;
-    public static final double START_HEADING_DEG = -90.0;
+    public static final double START_X_BLUE_FAR =79;
+    public static final double START_Y_BLUE_FAR = 8.5;
+
+    public static final double START_HEADING_DEG_CLOSE = 90.0;
+    public static final double START_HEADING_DEG_FAR = -90.0;
 
     public static double getStartX() {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
             return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                    ? START_X_R_Close
-                    : START_X_R_Far;
+                    ? START_X_RED_CLOSE
+                    : START_X_RED_FAR;
         }
         return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                ? START_X_B_Close
-                : START_X_B_Far;
+                ? START_X_BLUE_CLOSE
+                : START_X_BLUE_FAR;
     }
 
     public static double getStartY() {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
             return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                    ? START_Y_R_Close
-                    : START_Y_R_Far;
+                    ? START_Y_RED_CLOSE
+                    : START_Y_RED_FAR;
         }
         return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                ? START_Y_B_Close
-                : START_Y_B_Far;
+                ? START_Y_BLUE_CLOSE
+                : START_Y_BLUE_FAR;
     }
 
     public static double getStartHeadingDeg() {
-        return START_HEADING_DEG;
+        switch (RobotConfig.START_POSITION) {
+            case CLOSE:
+                return START_HEADING_DEG_CLOSE;
+            case FAR:
+                return START_HEADING_DEG_FAR;
+        }
+
+        return 0.0;
     }
 
 
-    public static final double TARGET_X_R_Close = 57.5;
-    public static final double TARGET_Y_R_Close = 52.0;
+    public static final double TARGET_X_RED_CLOSE = 57.5;
+    public static final double TARGET_Y_RED_CLOSE = 58.0;
 
-    public static final double TARGET_X_R_Far = 57.5;
-    public static final double TARGET_Y_R_Far = 82.0;
+    public static final double TARGET_X_RED_FAR = 57.5;
+    public static final double TARGET_Y_RED_FAR = 82.0;
 
-    public static final double TARGET_X_B_Close = 86.5;
-    public static final double TARGET_Y_B_Close = 92.0;
+    public static final double TARGET_X_BLUE_CLOSE = 84;
+    public static final double TARGET_Y_BLUE_CLOSE = 82.0;
 
-    public static final double TARGET_X_B_Far = 86.5;
-    public static final double TARGET_Y_B_Far = 52.0;
+    public static final double TARGET_X_BLUE_FAR = 84;
+    public static final double TARGET_Y_BLUE_FAR = 58.0;
 
     public static double getTargetX(double robotX) {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
-            return Math.abs(robotX - TARGET_Y_R_Close) <= Math.abs(robotX - TARGET_Y_R_Far)
-                    ? TARGET_X_R_Close
-                    : TARGET_X_R_Far;
+            return Math.abs(robotX - TARGET_Y_RED_CLOSE) <= Math.abs(robotX - TARGET_Y_RED_FAR)
+                    ? TARGET_X_RED_CLOSE
+                    : TARGET_X_RED_FAR;
         }
-        return Math.abs(robotX - TARGET_Y_B_Close) <= Math.abs(robotX - TARGET_Y_B_Far)
-                ? TARGET_X_B_Close
-                : TARGET_X_B_Far;
+        return Math.abs(robotX - TARGET_Y_BLUE_CLOSE) <= Math.abs(robotX - TARGET_Y_BLUE_FAR)
+                ? TARGET_X_BLUE_CLOSE
+                : TARGET_X_BLUE_FAR;
     }
 
     public static double getTargetY(double robotY) {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
-            return Math.abs(robotY - TARGET_Y_R_Close) <= Math.abs(robotY - TARGET_Y_R_Far)
-                    ? TARGET_Y_R_Close
-                    : TARGET_Y_R_Far;
+            return Math.abs(robotY - TARGET_Y_RED_CLOSE) <= Math.abs(robotY - TARGET_Y_RED_FAR)
+                    ? TARGET_Y_RED_CLOSE
+                    : TARGET_Y_RED_FAR;
         }
-        return Math.abs(robotY - TARGET_Y_B_Close) <= Math.abs(robotY - TARGET_Y_B_Far)
-                ? TARGET_Y_B_Close
-                : TARGET_Y_B_Far;
+        return Math.abs(robotY - TARGET_Y_BLUE_CLOSE) <= Math.abs(robotY - TARGET_Y_BLUE_FAR)
+                ? TARGET_Y_BLUE_CLOSE
+                : TARGET_Y_BLUE_FAR;
     }
 
     public static double getTargetX() {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
             return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                    ? TARGET_X_R_Close
-                    : TARGET_X_R_Far;
+                    ? TARGET_X_RED_CLOSE
+                    : TARGET_X_RED_FAR;
         }
         return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                ? TARGET_X_B_Close
-                : TARGET_X_B_Far;
+                ? TARGET_X_BLUE_CLOSE
+                : TARGET_X_BLUE_FAR;
     }
 
     public static double getTargetY() {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
             return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                    ? TARGET_Y_R_Close
-                    : TARGET_Y_R_Far;
+                    ? TARGET_Y_RED_CLOSE
+                    : TARGET_Y_RED_FAR;
         }
         return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
-                ? TARGET_Y_B_Close
-                : TARGET_Y_B_Far;
+                ? TARGET_Y_BLUE_CLOSE
+                : TARGET_Y_BLUE_FAR;
     }
 }

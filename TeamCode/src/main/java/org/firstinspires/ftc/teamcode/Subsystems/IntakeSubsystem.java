@@ -11,7 +11,7 @@ public class IntakeSubsystem extends Subsystem {
     public static double DESIRED_POWER = 1.0;
 
     public static double FLOWER_MIN = 0.15;
-    public static double FLOWER_MAX = 1.0;
+    public static double FLOWER_MAX = 0.8;
 
     private final DcMotor intakeMotor;
     private final Servo flowerIntake;
