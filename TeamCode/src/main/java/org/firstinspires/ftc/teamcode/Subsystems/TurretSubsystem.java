@@ -50,6 +50,12 @@ public class TurretSubsystem extends Subsystem {
 
         hoodServo.setDirection(Servo.Direction.FORWARD);
         setHoodPosition(hoodPosition);
+
+        for (int i = 0; i < TurretConfig.SHOOT_TABLE.length; i++) {
+            SHOOT_TABLE[i].distance = TurretConfig.SHOOT_TABLE[i][0];
+            SHOOT_TABLE[i].flywheelRPM = TurretConfig.SHOOT_TABLE[i][1];
+            SHOOT_TABLE[i].hoodPosition = TurretConfig.SHOOT_TABLE[i][2];
+        }
     }
 
     @Override
@@ -57,50 +63,10 @@ public class TurretSubsystem extends Subsystem {
         rotationPID.setPID(TurretConfig.ROT_KP, TurretConfig.ROT_KI, TurretConfig.ROT_KD);
         flywheelPID.setPID(TurretConfig.FLY_KP, TurretConfig.FLY_KI, TurretConfig.FLY_KD);
 
-        if (TurretConfig.HOOD_MANUAL_OVERRIDE >= 0.0) {
-            setHoodPosition(TurretConfig.HOOD_MANUAL_OVERRIDE);
-            hoodServo.setPosition(hoodPosition);
-        }
         flywheelPower = computeFlywheelPower();
         flywheelMotor1.setPower(flywheelPower);
         flywheelMotor2.setPower(flywheelPower);
         rotationMotor.setPower(rotationSpeed);
-    }
-
-    public TurretConfig.ShootParam getShootParams(double distance) {
-        java.util.List<TurretConfig.ShootParam> valid = new java.util.ArrayList<>();
-        if (TurretConfig.SHOOT_TABLE != null) {
-            for (TurretConfig.ShootParam p : TurretConfig.SHOOT_TABLE) {
-                if (p != null && p.distance > 0 && p.rpm > 0) {
-                    valid.add(p);
-                }
-            }
-        }
-        if (valid.isEmpty()) {
-            return new TurretConfig.ShootParam(distance, 0, TurretConfig.HOOD_CENTER);
-        }
-        valid.sort(java.util.Comparator.comparingDouble(p -> p.distance));
-
-        if (distance <= valid.get(0).distance) {
-            return valid.get(0);
-        }
-        int last = valid.size() - 1;
-        if (distance >= valid.get(last).distance) {
-            return valid.get(last);
-        }
-        for (int i = 0; i < last; i++) {
-            TurretConfig.ShootParam a = valid.get(i);
-            TurretConfig.ShootParam b = valid.get(i + 1);
-            if (distance >= a.distance && distance <= b.distance) {
-                double t = (distance - a.distance) / (b.distance - a.distance);
-                return new TurretConfig.ShootParam(
-                        distance,
-                        a.rpm + t * (b.rpm - a.rpm),
-                        a.hood + t * (b.hood - a.hood)
-                );
-            }
-        }
-        return valid.get(last);
     }
 
     @Override
@@ -259,8 +225,8 @@ public class TurretSubsystem extends Subsystem {
             return;
 
         hoodPosition = Algebra.clamp(
-                TurretConfig.HOOD_CENTER - TurretConfig.HOOD_RANGE / 2.0,
-                TurretConfig.HOOD_CENTER + TurretConfig.HOOD_RANGE / 2.0,
+                HOOD_CENTER - HOOD_RANGE / 2.0,
+                HOOD_CENTER + HOOD_RANGE / 2.0,
                 pos);
         hoodServo.setPosition(hoodPosition);
     }
@@ -287,9 +253,9 @@ public class TurretSubsystem extends Subsystem {
     }
 
     private static class ShootParam {
-        final double distance;
-        final double flywheelRPM;
-        final double hoodPosition;
+        double distance;
+        double flywheelRPM;
+        double hoodPosition;
 
         ShootParam(double distance, double flywheelRpm, double hoodPosition) {
             this.distance = distance;
@@ -299,12 +265,12 @@ public class TurretSubsystem extends Subsystem {
     }
 
     // TODO: fill in actual values
-    private static final ShootParam[] SHOOT_TABLE = {
-            new ShootParam(24, 1200, 0.47),
-            new ShootParam(36, 1400, 0.48),
-            new ShootParam(48, 1600, 0.50),
-            new ShootParam(60, 1800, 0.52),
-            new ShootParam(72, 2000, 0.54)
+    private static ShootParam[] SHOOT_TABLE = {
+            new ShootParam(24,  1200, 0.47),
+            new ShootParam(36,  1400, 0.48),
+            new ShootParam(48,  1600, 0.50),
+            new ShootParam(60,  1800, 0.52),
+            new ShootParam(72,  2000, 0.54)
     };
 
     private ShootParam getShootParam(double distance) {
