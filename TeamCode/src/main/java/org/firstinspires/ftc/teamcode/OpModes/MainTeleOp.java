@@ -31,7 +31,7 @@ public class MainTeleOp extends CustomOpMode {
         );
 
         int hoodDir = gm1.getDirectionDown(GamepadInput.DpadUp, GamepadInput.DpadDown);
-        robot.turret.adjustHood(0.01 * hoodDir);
+        robot.turret.adjustHood(org.firstinspires.ftc.teamcode.Util.TurretConfig.HOOD_STEP * hoodDir);
         logger.debug(
                 "Turret: target=%.0f RPM, actual=%.0f RPM, power=%.2f, hood=%.4f",
                 robot.turret.getTargetRpm(),

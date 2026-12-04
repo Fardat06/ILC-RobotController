@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.Robot.Robot;
@@ -44,6 +45,7 @@ public abstract  class CustomOpMode extends OpMode {
         gm2.update();
 
         telemetry.update();
+        PanelsTelemetry.INSTANCE.getTelemetry().update(telemetry);
     }
 
     @Override
