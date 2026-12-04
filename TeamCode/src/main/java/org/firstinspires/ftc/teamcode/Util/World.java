@@ -22,9 +22,6 @@ public final class World {
     public static final double START_X_BLUE_FAR =79;
     public static final double START_Y_BLUE_FAR = 8.5;
 
-    public static final double START_HEADING_DEG_CLOSE = 90.0;
-    public static final double START_HEADING_DEG_FAR = -90.0;
-
     public static double getStartX() {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
             return RobotConfig.START_POSITION == RobotConfig.StartPosition.CLOSE
@@ -50,9 +47,11 @@ public final class World {
     public static double getStartHeadingDeg() {
         switch (RobotConfig.START_POSITION) {
             case CLOSE:
-                return START_HEADING_DEG_CLOSE;
+                if (RobotConfig.ALLIANCE == RobotConfig.Alliance.BLUE) return -90.0;
+                return 90.0;
             case FAR:
-                return START_HEADING_DEG_FAR;
+                if (RobotConfig.ALLIANCE == RobotConfig.Alliance.BLUE) return 90.0;
+                return -90.0;
         }
 
         return 0.0;
