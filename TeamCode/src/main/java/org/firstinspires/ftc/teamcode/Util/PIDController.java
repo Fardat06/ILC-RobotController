@@ -24,6 +24,12 @@ public class PIDController {
         this.maxIntegralOutput = max;
     }
 
+    public void setPID(double kp, double ki, double kd) {
+        this.kP = kp;
+        this.kI = ki;
+        this.kD = kd;
+    }
+
     public double calculate(double target, double current) {
         double error = target - current;
 

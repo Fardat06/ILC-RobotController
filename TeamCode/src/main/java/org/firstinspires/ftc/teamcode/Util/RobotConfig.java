@@ -1,11 +1,18 @@
 package org.firstinspires.ftc.teamcode.Util;
 
+import org.firstinspires.ftc.teamcode.Util.Config.Option;
+
 public final class RobotConfig {
     private RobotConfig() {}
 
     public enum Alliance {
         RED,
         BLUE
+    }
+
+    public enum StartPosition {
+        CLOSE,
+        FAR
     }
 
     public enum SoftwareType {
@@ -16,7 +23,13 @@ public final class RobotConfig {
 
     public static final int TEAM_NUMBER = 25145;
     public static final String TEAM_NAME = "ILC Robotix";
+
+    public static final double ROBOT_LENGTH = 17.1735;
+    public static final double ROBOT_WIDTH = 16.85;
+    @Option
     public static Alliance ALLIANCE = Alliance.BLUE;
+    @Option
+    public static StartPosition START_POSITION = StartPosition.CLOSE;
 
     public static final String SOFTWARE_VERSION = "0.1.0";
     public static SoftwareType SOFTWARE_TYPE = SoftwareType.DEBUG;

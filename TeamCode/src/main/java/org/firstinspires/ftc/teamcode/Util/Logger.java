@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.Util;
 
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Logger {
@@ -13,6 +16,7 @@ public class Logger {
     public Level level;
 
     private final Telemetry telemetry;
+    private final TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
     public Logger(Telemetry telemetry) {
         this(telemetry, Level.DEBUG);
@@ -53,12 +57,14 @@ public class Logger {
             return;
 
         telemetry.addData(tag, message, args);
+        panelsTelemetry.debug(tag + ": " + String.format(message, args));
     }
     private void logLine(Level messageLevel, String line) {
         if (!shouldLog(messageLevel))
             return;
 
         telemetry.addLine(line);
+        panelsTelemetry.debug(line);
     }
 
     private boolean shouldLog(Level messageLevel) {

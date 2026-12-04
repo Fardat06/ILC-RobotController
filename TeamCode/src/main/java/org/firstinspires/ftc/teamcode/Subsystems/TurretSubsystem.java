@@ -78,8 +78,8 @@ public class TurretSubsystem extends Subsystem {
         if (!isAvailable())
             return;
 
-        double dx = World.getTargetX() - robotX;
-        double dy = World.getTargetY() - robotY;
+        double dx = World.getTargetX(robotX) - robotX;
+        double dy = World.getTargetY(robotY) - robotY;
 
         double angleToTarget = Math.atan2(dy, dx);
         desiredAngle = angleToTarget - robotHeading;
@@ -108,7 +108,7 @@ public class TurretSubsystem extends Subsystem {
     private static final double MAX_ANGLE = Math.toRadians(MAX_ANGLE_DEG);
 
     private double rotationSpeed = 0.0;
-    private final PIDController rotationPID = new PIDController(0.4584, 0.0, 0.0); // TODO: Play with values
+    public final PIDController rotationPID = new PIDController(0.4584, 0.0, 0.0); // TODO: Play with values
 
     public int getRotationTicks() {
         return rotationMotor.getCurrentPosition();

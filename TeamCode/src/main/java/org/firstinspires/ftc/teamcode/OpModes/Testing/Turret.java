@@ -30,15 +30,15 @@ public class Turret extends OpMode {
     public void loop() {
         if (turretSubsystem.isAvailable()) {
             if (gamepad.isJustDown(GamepadInput.DpadLeft))
-                turretSubsystem.adjustSpeed(-0.1);
+                turretSubsystem.adjustRpm(-100);
             if (gamepad.isJustDown(GamepadInput.DpadRight))
-                turretSubsystem.adjustSpeed(0.1);
+                turretSubsystem.adjustRpm(100);
 
             double hoodAdjustment = -1 * gamepad.getStickPos(GamepadInput.RightStickY);
             turretSubsystem.adjustHood(hoodAdjustment * 0.3);
 
             turretSubsystem.loop();
-            logger.debug("speed=%.2f, hood=%.2f", turretSubsystem.getFlywheelSpeed(), turretSubsystem.getHoodPosition());
+            logger.debug("speed=%.2f, hood=%.2f", turretSubsystem.getFlywheelRpm(), turretSubsystem.getHoodPosition());
         }
 
         gamepad.update();
