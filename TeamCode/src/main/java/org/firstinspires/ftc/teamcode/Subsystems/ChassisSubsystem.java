@@ -1,24 +1,18 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
 public class ChassisSubsystem extends Subsystem {
     public static double STRAFE_MULTIPLIER = 1.1;
     public static double DEADZONE = 0.05;
-    private static final double ACCEL_TIME = 0.12;
-    private static final double DECEL_TIME = 0.06;
+    public static double ROTATION_SCALE = 0.4;
     private static final double DRIVE_EXPONENT = 2.0;
-    private static final double ROTATION_EXPONENT = 1.5;
-    private static final double MAX_DRIVE_POWER = 1.0;
-
-    private double smoothY = 0;
-    private double smoothX = 0;
-    private double smoothRotation = 0;
+    private static final double ROTATION_EXPONENT = 2.0;
 
     private final DcMotor frontLeft;
     private final DcMotor backLeft;
@@ -30,21 +24,17 @@ public class ChassisSubsystem extends Subsystem {
     private double frontRightPower = 0.0;
     private double backRightPower = 0.0;
 
-    private long lastTime = 0;
-
     public ChassisSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger);
         logger.infoLine("Initializing Chassis subsystem");
         frontLeft = getHardware(DcMotor.class, RobotConfig.FRONT_LEFT);
-        backLeft = getHardware(DcMotor.class,RobotConfig.BACK_LEFT);
+        backLeft = getHardware(DcMotor.class, RobotConfig.BACK_LEFT);
         frontRight = getHardware(DcMotor.class, RobotConfig.FRONT_RIGHT);
         backRight = getHardware(DcMotor.class, RobotConfig.BACK_RIGHT);
     }
 
     @Override
     public void onInit() {
-        lastTime = System.nanoTime();
-
         frontLeft.setDirection(DcMotor.Direction.REVERSE);
         backLeft.setDirection(DcMotor.Direction.REVERSE);
         frontRight.setDirection(DcMotor.Direction.FORWARD);
@@ -75,12 +65,6 @@ public class ChassisSubsystem extends Subsystem {
         backLeft.setPower(0.0);
         frontRight.setPower(0.0);
         backRight.setPower(0.0);
-
-        smoothY = 0.0;
-        smoothX = 0.0;
-        smoothRotation = 0.0;
-
-        lastTime = 0;
     }
 
     public void driveRobotCentric(double y, double x, double rotation, double speedMultiplier) {
@@ -89,7 +73,7 @@ public class ChassisSubsystem extends Subsystem {
 
         y = processInput(y, DRIVE_EXPONENT);
         x = processInput(x, DRIVE_EXPONENT);
-        rotation = processInput(rotation, ROTATION_EXPONENT);
+        rotation = processInput(rotation, ROTATION_EXPONENT) * ROTATION_SCALE;
 
         setDrivePowers(y, x * STRAFE_MULTIPLIER, rotation, speedMultiplier);
     }
@@ -100,7 +84,7 @@ public class ChassisSubsystem extends Subsystem {
 
         y = processInput(y, DRIVE_EXPONENT);
         x = processInput(x, DRIVE_EXPONENT);
-        rotation = processInput(rotation, ROTATION_EXPONENT);
+        rotation = processInput(rotation, ROTATION_EXPONENT) * ROTATION_SCALE;
 
         double cos = Math.cos(-robotHeading);
         double sin = Math.sin(-robotHeading);
@@ -111,25 +95,20 @@ public class ChassisSubsystem extends Subsystem {
     }
 
     public double processInput(double value, double exponent) {
-        return applyCurve(applyDeadzone(value), exponent);
+        if (Math.abs(value) < DEADZONE)
+            return 0.0;
+
+        double scaled = (Math.abs(value) - DEADZONE) / (1.0 - DEADZONE);
+        return Math.copySign(Math.pow(scaled, exponent), value);
     }
 
     private void setDrivePowers(double y, double x, double rotation, double speedMultiplier) {
-        long now = System.nanoTime();
-        double dt = (now - lastTime) / 1e9;
-        lastTime = now;
-        dt = Algebra.clamp(0.001, 0.05, dt);
+        double fl = y + x + rotation;
+        double bl = y - x + rotation;
+        double fr = y - x - rotation;
+        double br = y + x - rotation;
 
-        smoothY = smooth(smoothY, y, dt);
-        smoothX = smooth(smoothX, x, dt);
-        smoothRotation = smooth(smoothRotation, rotation, dt);
-
-        double fl = smoothY + smoothX + smoothRotation;
-        double bl = smoothY - smoothX + smoothRotation;
-        double fr = smoothY - smoothX - smoothRotation;
-        double br = smoothY + smoothX - smoothRotation;
-
-        double denominator = Math.max(
+        double max = Math.max(
                 1.0,
                 Math.max(
                         Math.max(Math.abs(fl), Math.abs(bl)),
@@ -137,33 +116,9 @@ public class ChassisSubsystem extends Subsystem {
                 )
         );
 
-        frontLeftPower = fl / denominator * MAX_DRIVE_POWER * speedMultiplier;
-        backLeftPower = bl / denominator * MAX_DRIVE_POWER * speedMultiplier;
-        frontRightPower = fr / denominator * MAX_DRIVE_POWER * speedMultiplier;
-        backRightPower = br / denominator * MAX_DRIVE_POWER * speedMultiplier;
-    }
-
-    private double smooth(double current, double target, double dt) {
-        boolean decelerating = Math.abs(target) < Math.abs(current) || current * target < 0;
-        double timeConstant = decelerating ? DECEL_TIME : ACCEL_TIME;
-        double alpha = 1.0 - Math.exp(-dt / timeConstant);
-        return current + alpha * (target - current);
-    }
-
-    private double applyCurve(double value, double exponent) {
-        return Math.copySign(
-                Math.pow(Math.abs(value), exponent),
-                value
-        );
-    }
-
-    private double applyDeadzone(double value) {
-        if (Math.abs(value) < DEADZONE)
-            return 0.0;
-
-        return Math.copySign(
-                (Math.abs(value) - DEADZONE) / (1.0 - DEADZONE),
-                value
-        );
+        frontLeftPower = fl / max * speedMultiplier;
+        backLeftPower = bl / max * speedMultiplier;
+        frontRightPower = fr / max * speedMultiplier;
+        backRightPower = br / max * speedMultiplier;
     }
 }

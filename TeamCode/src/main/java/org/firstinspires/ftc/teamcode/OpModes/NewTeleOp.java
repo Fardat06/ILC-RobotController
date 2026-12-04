@@ -116,7 +116,6 @@ public class NewTeleOp extends CustomOpMode {
                             robot.pinpoint.getY(),
                             robot.pinpoint.getHeading()
                     );
-
                     robot.turret.autoShoot(
                             robot.pinpoint.getX(),
                             robot.pinpoint.getY()
@@ -154,9 +153,9 @@ public class NewTeleOp extends CustomOpMode {
 
         // Intake
         if (robot.intake.isAvailable()) {
-            if (gm2.isJustDown(GamepadInput.LeftBumper))
+            if (gm1.isJustDown(GamepadInput.LeftBumper))
                 robot.intake.toggle();
-            if (gm2.isJustDown(GamepadInput.RightBumper))
+            if (gm1.isJustDown(GamepadInput.RightBumper))
                 robot.intake.toggleFlowerIntake();
 
             logger.debug(
