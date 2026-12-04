@@ -65,6 +65,7 @@ public class MainAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        World.clearEndPose();
         Scheduler.reset();
         buildPoses();
 
@@ -78,6 +79,8 @@ public class MainAuto extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+
+            World.saveEndPose(follower.pose().x(), follower.pose().y(), follower.pose().heading());
 
             telemetry.addData("alliance", RobotConfig.ALLIANCE);
             telemetry.addData("start", RobotConfig.START_POSITION);

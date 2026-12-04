@@ -25,9 +25,15 @@ public class PinpointSubsystem extends Subsystem {
 
         try { Thread.sleep(300); } catch (InterruptedException ignored) { } // IMU recalibration
 
-        pinpoint.setPosX(World.getStartX(), DistanceUnit.INCH);
-        pinpoint.setPosY(World.getStartY(), DistanceUnit.INCH);
-        pinpoint.setHeading(World.getStartHeadingDeg(), AngleUnit.DEGREES);
+        if (World.hasEndPose()) {
+            pinpoint.setPosX(World.getEndX(), DistanceUnit.INCH);
+            pinpoint.setPosY(World.getEndY(), DistanceUnit.INCH);
+            pinpoint.setHeading(World.getEndHeadingDeg(), AngleUnit.DEGREES);
+        } else {
+            pinpoint.setPosX(World.getStartX(), DistanceUnit.INCH);
+            pinpoint.setPosY(World.getStartY(), DistanceUnit.INCH);
+            pinpoint.setHeading(World.getStartHeadingDeg(), AngleUnit.DEGREES);
+        }
     }
 
     @Override
@@ -62,4 +68,6 @@ public class PinpointSubsystem extends Subsystem {
 
         return pinpoint.getHeading(AngleUnit.DEGREES);
     }
+
+
 }

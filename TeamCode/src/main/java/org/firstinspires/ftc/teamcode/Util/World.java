@@ -59,7 +59,6 @@ public final class World {
         return 0.0;
     }
 
-
     public static final double TARGET_X_RED_CLOSE = 57.5;
     public static final double TARGET_Y_RED_CLOSE = 58.0;
 
@@ -115,4 +114,19 @@ public final class World {
                 ? TARGET_Y_BLUE_CLOSE
                 : TARGET_Y_BLUE_FAR;
     }
+
+    private static boolean hasEndPose = false;
+    private static double endX, endY, endHeadingDeg;
+
+    public static void saveEndPose(double x, double y, double headingRad) {
+        endX = x;
+        endY = y;
+        endHeadingDeg = Math.toDegrees(headingRad);
+        hasEndPose = true;
+    }
+    public static void clearEndPose() { hasEndPose = false; }
+    public static boolean hasEndPose() { return hasEndPose; }
+    public static double getEndX() { return endX; }
+    public static double getEndY() { return endY; }
+    public static double getEndHeadingDeg() { return endHeadingDeg; }
 }
