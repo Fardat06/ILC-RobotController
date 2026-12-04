@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.OpModes.Testing;
+package org.firstinspires.ftc.teamcode.OpModes;
 
 import static org.firstinspires.ftc.teamcode.Util.Algebra.clamp;
 
@@ -21,12 +21,16 @@ public class AutoFree extends LinearOpMode {
 
     private PinpointSubsystem pinpointSubsystem;
 
-    private static final double DISTANCE_INCHES = 24.0;
+    private static final double HEADING_KP = 0.8;
+    private static final double MAX_TURN_CORRECTION = 0.15;
     private static final double MAX_POWER = 0.4;
     private static final double MIN_POWER = 0.12;
     private static final double POSITION_TOLERANCE_INCHES = 0.5;
-    private static final double HEADING_KP = 0.8;
-    private static final double MAX_TURN_CORRECTION = 0.15;
+    private static final double DISTANCE_STEP = 1.0;
+    private static final double MIN_DISTANCE = 1.0;
+    private static final double MAX_DISTANCE = 120.0;
+
+    private double distanceInches = 24.0;
 
     @Override
     public void runOpMode() {
@@ -40,6 +44,11 @@ public class AutoFree extends LinearOpMode {
         frontRight.setDirection(DcMotor.Direction.FORWARD);
         backRight.setDirection(DcMotor.Direction.FORWARD);
 
+        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         setDrivePower(0);
 
         Logger logger = new Logger(telemetry);
@@ -47,16 +56,41 @@ public class AutoFree extends LinearOpMode {
         pinpointSubsystem = new PinpointSubsystem(hardwareMap, logger);
         pinpointSubsystem.onInit();
 
-        telemetry.addLine("Ready");
-        telemetry.update();
-        waitForStart();
+        telemetry.addLine("Configure driving distance");
+        telemetry.addLine("D-pad UP: Increase distance");
+        telemetry.addLine("D-pad DOWN: Decrease distance");
+        telemetry.addLine("Press START to drive");
+
+        while (!isStarted() && !isStopRequested()) {
+
+            if (gamepad1.dpad_up) {
+                distanceInches += DISTANCE_STEP;
+                sleep(150);
+            }
+
+            if (gamepad1.dpad_down) {
+                distanceInches -= DISTANCE_STEP;
+                sleep(150);
+            }
+
+            distanceInches = Math.max(
+                    MIN_DISTANCE,
+                    Math.min(MAX_DISTANCE, distanceInches)
+            );
+
+            telemetry.addData("Selected distance", "%.1f inches", distanceInches);
+            telemetry.update();
+
+            idle();
+        }
 
         if (opModeIsActive()) {
-            driveForward(DISTANCE_INCHES);
+            driveForward(distanceInches);
         }
 
         setDrivePower(0);
     }
+
 
     private void driveForward(double distanceInches) {
         pinpointSubsystem.onLoop();

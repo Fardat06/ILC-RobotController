@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Util.Logger;
@@ -14,6 +14,11 @@ public class ChassisSubsystem extends Subsystem {
     private static final double DRIVE_EXPONENT = 2.0;
     private static final double ROTATION_EXPONENT = 2.0;
 
+    public static double BRAKE_POWER = 0.8;
+    public static double BRAKE_TIME = 0.3;
+    public static double BRAKE_MIN_VELOCITY = 30;
+    public static double BRAKE_KP = 0.0006;
+
     private final DcMotor frontLeft;
     private final DcMotor backLeft;
     private final DcMotor frontRight;
@@ -23,6 +28,10 @@ public class ChassisSubsystem extends Subsystem {
     private double backLeftPower = 0.0;
     private double frontRightPower = 0.0;
     private double backRightPower = 0.0;
+
+    private boolean wasMoving = false;
+    private boolean braking = false;
+    private long brakeStart = 0;
 
     public ChassisSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger);
@@ -48,10 +57,20 @@ public class ChassisSubsystem extends Subsystem {
 
     @Override
     public void onLoop() {
-        frontLeft.setPower(frontLeftPower);
-        backLeft.setPower(backLeftPower);
-        frontRight.setPower(frontRightPower);
-        backRight.setPower(backRightPower);
+        if (braking) {
+            boolean timedOut = (System.nanoTime() - brakeStart) / 1e9 > BRAKE_TIME;
+            if (timedOut || !applyActiveBrake()) {
+                braking = false;
+            }
+
+        }
+
+        if (!braking) {
+            frontLeft.setPower(frontLeftPower);
+            backLeft.setPower(backLeftPower);
+            frontRight.setPower(frontRightPower);
+            backRight.setPower(backRightPower);
+        }
     }
 
     @Override
@@ -65,6 +84,26 @@ public class ChassisSubsystem extends Subsystem {
         backLeft.setPower(0.0);
         frontRight.setPower(0.0);
         backRight.setPower(0.0);
+
+        braking = false;
+        wasMoving = false;
+    }
+
+    private boolean applyActiveBrake() {
+        DcMotor[] motors = { frontLeft, backLeft, frontRight, backRight };
+        boolean stillMoving = false;
+
+        for (DcMotor m : motors) {
+            double v = ((DcMotorEx) m).getVelocity();
+            if (Math.abs(v) > BRAKE_MIN_VELOCITY) {
+                double p = Math.min(BRAKE_POWER, Math.abs(v) * BRAKE_KP);
+                m.setPower(-Math.signum(v) * p);
+                stillMoving = true;
+            } else {
+                m.setPower(0.0);
+            }
+        }
+        return stillMoving;
     }
 
     public void driveRobotCentric(double y, double x, double rotation, double speedMultiplier) {
@@ -120,5 +159,14 @@ public class ChassisSubsystem extends Subsystem {
         backLeftPower = bl / max * speedMultiplier;
         frontRightPower = fr / max * speedMultiplier;
         backRightPower = br / max * speedMultiplier;
+
+        boolean moving = fl != 0 || bl != 0 || fr != 0 || br != 0;
+        if (wasMoving && !moving) {
+            braking = true;
+            brakeStart = System.nanoTime();
+        } else if (moving) {
+            braking = false;
+        }
+        wasMoving = moving;
     }
 }
