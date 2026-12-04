@@ -76,16 +76,17 @@ public class MainTeleOp extends CustomOpMode {
 
         // Turret
         if (robot.turret.isAvailable()) {
-            if (gm2.isJustDown(GamepadInput.A)) {
-                aimMode = AimMode.values()[(aimMode.ordinal() + 1) % AimMode.values().length];
-            }
+            int aimModeDir = gm2.getDirectionJustDown(GamepadInput.RightBumper, GamepadInput.LeftBumper);
+            int n = AimMode.values().length;
+            aimMode = AimMode.values()[Math.floorMod(aimMode.ordinal() + aimModeDir, n)];
             if (!robot.pinpoint.isAvailable()) {
                 aimMode = AimMode.MANUAL;
                 robot.turret.resetAutoAim();
             }
 
-            if (lastAimMode == AimMode.AUTO_SHOOT && aimMode != AimMode.AUTO_SHOOT)
+            if (lastAimMode == AimMode.AUTO_SHOOT && aimMode != AimMode.AUTO_SHOOT) {
                 robot.turret.setFlywheelRPM(0);
+            }
             lastAimMode = aimMode;
 
             switch (aimMode) {
