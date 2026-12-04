@@ -3,8 +3,12 @@ package org.firstinspires.ftc.teamcode.Util;
 public final class World {  
     private World() { }
 
-    public static final double START_X = 22;
-    public static final double START_Y = 132;
+    public enum MatchPhase {
+        AUTO,
+        TELE_OP
+    }
+
+    public MatchPhase matchPhase = MatchPhase.AUTO;
 
     public static final double START_X_R_Close = 55.4;
     public static final double START_Y_R_Close = 8.5;
@@ -16,7 +20,6 @@ public final class World {
 
     public static final double START_X_B_Close = 86;
     public static final double START_Y_B_Close = 133;
-
 
     public static final double START_X_B_Far =79;
     public static final double START_Y_B_Far = 8.5;
