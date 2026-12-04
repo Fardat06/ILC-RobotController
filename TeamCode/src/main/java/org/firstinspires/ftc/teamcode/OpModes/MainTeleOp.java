@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadInput;
 import org.firstinspires.ftc.teamcode.Util.World;
@@ -153,10 +154,11 @@ public class MainTeleOp extends CustomOpMode {
 
         // Intake
         if (robot.intake.isAvailable()) {
-            if (gm1.isJustDown(GamepadInput.LeftBumper))
-                robot.intake.toggle();
             if (gm1.isJustDown(GamepadInput.RightBumper))
                 robot.intake.toggleFlowerIntake();
+
+            double intakeDir = gm2.getDirectionJustDown(GamepadInput.RightTrigger, GamepadInput.LeftTrigger);
+            robot.intake.setPower(intakeDir * IntakeSubsystem.DESIRED_POWER);
 
             logger.debug(
                     "Intake: power=%.2f flowerPosition=%.2f",
