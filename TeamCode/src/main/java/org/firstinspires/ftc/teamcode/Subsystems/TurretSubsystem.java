@@ -243,8 +243,8 @@ public class TurretSubsystem extends Subsystem {
         if (!isAvailable())
             return;
 
-        double dx = World.getTargetX() - robotX;
-        double dy = World.getTargetY() - robotY;
+        double dx = World.getTargetX(robotX) - robotX;
+        double dy = World.getTargetY(robotY) - robotY;
         double dist = Math.sqrt(dx * dx + dy * dy);
 
         ShootParam param = getShootParam(dist);

@@ -13,10 +13,8 @@ public final class World {
     public static final double START_X_RED_CLOSE = 55.4;
     public static final double START_Y_RED_CLOSE = 8.5;
 
-
     public static final double START_X_RED_FAR = 62;
     public static final double START_Y_RED_FAR = 133;
-
 
     public static final double START_X_BLUE_CLOSE = 86;
     public static final double START_Y_BLUE_CLOSE = 133;
@@ -75,11 +73,11 @@ public final class World {
 
     public static double getTargetX(double robotX) {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {
-            return Math.abs(robotX - TARGET_Y_RED_CLOSE) <= Math.abs(robotX - TARGET_Y_RED_FAR)
+            return Math.abs(robotX - TARGET_X_RED_CLOSE) <= Math.abs(robotX - TARGET_X_RED_FAR)
                     ? TARGET_X_RED_CLOSE
                     : TARGET_X_RED_FAR;
         }
-        return Math.abs(robotX - TARGET_Y_BLUE_CLOSE) <= Math.abs(robotX - TARGET_Y_BLUE_FAR)
+        return Math.abs(robotX - TARGET_X_BLUE_CLOSE) <= Math.abs(robotX - TARGET_X_BLUE_FAR)
                 ? TARGET_X_BLUE_CLOSE
                 : TARGET_X_BLUE_FAR;
     }

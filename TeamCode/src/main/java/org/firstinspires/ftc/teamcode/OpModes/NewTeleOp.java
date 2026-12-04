@@ -16,6 +16,7 @@ public class NewTeleOp extends CustomOpMode {
 
     enum AimMode { MANUAL, AUTO_AIM, AUTO_SHOOT }
     AimMode aimMode = AimMode.MANUAL;
+    AimMode lastAimMode = AimMode.MANUAL;
 
     @Override
     protected void onLoop() {
@@ -81,6 +82,10 @@ public class NewTeleOp extends CustomOpMode {
                 aimMode = AimMode.MANUAL;
                 robot.turret.resetAutoAim();
             }
+
+            if (lastAimMode == AimMode.AUTO_SHOOT && aimMode != AimMode.AUTO_SHOOT)
+                robot.turret.setFlywheelRPM(0);
+            lastAimMode = aimMode;
 
             switch (aimMode) {
                 case MANUAL: {

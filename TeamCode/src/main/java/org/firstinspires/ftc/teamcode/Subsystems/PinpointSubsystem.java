@@ -14,11 +14,11 @@ public class PinpointSubsystem extends Subsystem {
 
     public PinpointSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger, Requirement.OPTIONAL);
+        pinpoint = getHardware(GoBildaPinpointDriver.class, RobotConfig.PINPOINT);
     }
 
     @Override
     public void onInit() {
-        pinpoint = getHardware(GoBildaPinpointDriver.class, RobotConfig.PINPOINT);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setOffsets(1.1396607076089214, 2.3961534274844674, DistanceUnit.INCH);
         pinpoint.resetPosAndIMU();
