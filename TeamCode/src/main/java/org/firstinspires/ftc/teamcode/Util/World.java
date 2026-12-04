@@ -8,6 +8,8 @@ public final class World {
         TELE_OP
     }
 
+    public static final double FIELD_SIZE = 144;
+
     public MatchPhase matchPhase = MatchPhase.AUTO;
 
     public static final double START_X_RED_CLOSE = 55.4;
@@ -19,8 +21,8 @@ public final class World {
     public static final double START_X_BLUE_CLOSE = 86;
     public static final double START_Y_BLUE_CLOSE = 133;
 
-    public static final double START_X_BLUE_FAR =79;
-    public static final double START_Y_BLUE_FAR = 8.5;
+    public static final double START_X_BLUE_FAR = 79;
+    public static final double START_Y_BLUE_FAR = 8.0;
 
     public static double getStartX() {
         if (RobotConfig.ALLIANCE == RobotConfig.Alliance.RED) {

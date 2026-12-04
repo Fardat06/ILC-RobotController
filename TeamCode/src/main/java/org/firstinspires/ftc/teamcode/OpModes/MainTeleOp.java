@@ -2,91 +2,178 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadInput;
+import org.firstinspires.ftc.teamcode.Util.World;
 
 @TeleOp(name = "Main TeleOp")
 public class MainTeleOp extends CustomOpMode {
-    boolean testingMode = false;
-    boolean slowMode = false;
-    boolean autoAim = false;
+    boolean slow = false;
+
+    enum DriveMode { ROBOT_CENTRIC, FIELD_CENTRIC }
+    DriveMode driveMode = DriveMode.ROBOT_CENTRIC;
+    double headingOffset = 0.0;
+
+    enum AimMode { MANUAL, AUTO_AIM, AUTO_SHOOT }
+    AimMode aimMode = AimMode.MANUAL;
+    AimMode lastAimMode = AimMode.MANUAL;
 
     @Override
-    public void onLoop() {
-        if (gm1.isJustDown(GamepadInput.LeftBumper))
-            robot.intake.toggle();
-        logger.debug("Intake: power=%.2f DESIRED_POWER=%.2f", robot.intake.getPower(), IntakeSubsystem.DESIRED_POWER);
-
-        if (gm1.isJustDown(GamepadInput.LeftStickButton))
-            slowMode = !slowMode;
-        double y = -gamepad1.left_stick_y;
-        double x = gamepad1.left_stick_x;
-        double rotation = gamepad1.right_stick_x;
-        double speedMultiplier = slowMode ? 0.3 : 1.0;
-        robot.chassis.driveRobotCentric(y, x, rotation, speedMultiplier);
-        logger.debug(
-                "Chassis: y=%.2f x=%.2f rotation=%.2f",
-                y, x, rotation
-        );
-
-        int hoodDir = gm1.getDirectionDown(GamepadInput.DpadUp, GamepadInput.DpadDown);
-        robot.turret.adjustHood(0.01 * hoodDir);
-        logger.debug(
-                "Turret: target=%.0f RPM, actual=%.0f RPM, power=%.2f, hood=%.4f",
-                robot.turret.getTargetRpm(),
-                robot.turret.getFlywheelRpm(),
-                robot.turret.getFlywheelPower(),
-                robot.turret.getHoodPosition()
-        );
-
-        logger.debug(
-                "Pinpoint: X=%.2f cm, Y=%.2f cm, Heading=%.2f°",
-                robot.pinpoint.getX(),
-                robot.pinpoint.getY(),
-                robot.pinpoint.getHeadingDegrees()
-        );
-
-        if (gm1.isJustDown(GamepadInput.RightStickButton))
-            autoAim = !autoAim;
-        if (autoAim) {
-            robot.turret.autoAim(robot.pinpoint.getX(), robot.pinpoint.getY(), robot.pinpoint.getHeading());
-        } else {
-            robot.turret.resetAutoAim();
-
-            double turretDir = gm2.getStickPos(GamepadInput.LeftStickX);
-            robot.turret.setRotationSpeed(0.5 * turretDir);
-        }
-        logger.debug(
-                "Turret: Ticks=%d | Angle=%.2f° | Power=%.3f | Mode=%s",
-                robot.turret.getRotationTicks(),
-                robot.turret.getTurretAngleDeg(),
-                robot.turret.getRotationSpeed(),
-                autoAim ? "AUTO" : "MANUAL"
-        );
-        if (autoAim) {
-            logger.debug(
-                    "AutoAim: Desired=%.2f° | Actual=%.2f° | Error=%.2f°",
-                    Math.toDegrees(robot.turret.desiredAngle),
-                    robot.turret.getTurretAngleDeg(),
-                    Math.toDegrees(robot.turret.angleError)
-            );
-        }
-
-        if (gm2.isJustDown(GamepadInput.LeftTrigger)) {
-            robot.intake.toggleFlowerIntake();
+    protected void onLoop() {
+        // Chassis
+        if (gm1.isJustDown(GamepadInput.Guide)) {
+            if (driveMode == DriveMode.FIELD_CENTRIC) driveMode = DriveMode.ROBOT_CENTRIC;
+            else driveMode = DriveMode.FIELD_CENTRIC;
         }
 
         if (gm1.isJustDown(GamepadInput.Back))
-            testingMode = !testingMode;
-        if (testingMode) {
-            logger.infoLine("==== Testing Mode ====");
+            headingOffset = robot.pinpoint.getHeading();
 
-            int speedDir = gm1.getDirectionJustDown(GamepadInput.DpadRight, GamepadInput.DpadLeft);
-            robot.turret.adjustRpm(speedDir * 100);
+        if (gm1.isJustDown(GamepadInput.LeftStickButton))
+            slow = !slow;
 
-            int intakeDir = gm1.getDirectionJustDown(GamepadInput.RightTrigger, GamepadInput.LeftTrigger);
-            IntakeSubsystem.DESIRED_POWER = Algebra.clamp(-1.0, 1.0, IntakeSubsystem.DESIRED_POWER + intakeDir * 0.1);
+        double inputY = -gm1.getStickPos(GamepadInput.LeftStickY);
+        double inputX = gm1.getStickPos(GamepadInput.LeftStickX);
+        double inputRotation = gm1.getStickPos(GamepadInput.RightStickX);
+        double speed = slow ? 0.3 : 1.0;
+        switch (driveMode) {
+            case FIELD_CENTRIC:
+                robot.chassis.driveFieldCentric(
+                        inputY,
+                        inputX,
+                        inputRotation,
+                        speed,
+                        robot.pinpoint.getHeading() - headingOffset
+                );
+                break;
+            case ROBOT_CENTRIC:
+                robot.chassis.driveRobotCentric(
+                        inputY,
+                        inputX,
+                        inputRotation,
+                        speed
+                );
+                break;
         }
+
+        logger.debug(
+                "Chassis: x=%.2f y=%.2f rotation=%.2f driveMode=%s",
+                inputX, inputY, inputRotation, driveMode.toString()
+        );
+
+        if (robot.pinpoint.isAvailable()) {
+            double robotX = robot.pinpoint.getX();
+            double robotY = robot.pinpoint.getY();
+            logger.debug(
+                    "Pinpoint: x=%.2f y=%.2f heading=%.2f distToTarget:%.2f",
+                    robotX,
+                    robotY,
+                    robot.pinpoint.getHeading(),
+                    Algebra.distance(robotX, robotY, World.getTargetX(robotX), World.getTargetY(robotY))
+            );
+        }
+
+        // Turret
+        if (robot.turret.isAvailable()) {
+            if (gm2.isJustDown(GamepadInput.A)) {
+                aimMode = AimMode.values()[(aimMode.ordinal() + 1) % AimMode.values().length];
+            }
+            if (!robot.pinpoint.isAvailable()) {
+                aimMode = AimMode.MANUAL;
+                robot.turret.resetAutoAim();
+            }
+
+            if (lastAimMode == AimMode.AUTO_SHOOT && aimMode != AimMode.AUTO_SHOOT)
+                robot.turret.setFlywheelRPM(0);
+            lastAimMode = aimMode;
+
+            switch (aimMode) {
+                case MANUAL: {
+                    robot.turret.resetAutoAim();
+
+                    double turretDir = -1 * gm2.getStickPos(GamepadInput.LeftStickX);
+                    robot.turret.setRotationSpeed(0.5 * turretDir);
+
+                    int hoodDir = gm2.getDirectionDown(GamepadInput.DpadUp, GamepadInput.DpadDown);
+                    robot.turret.adjustHood(0.01 * hoodDir);
+
+                    int rpmDir = gm2.getDirectionJustDown(GamepadInput.DpadRight, GamepadInput.DpadLeft);
+                    robot.turret.adjustRpm(rpmDir * 100);
+
+                    break;
+                }
+                case AUTO_AIM: {
+                    robot.turret.autoAim(
+                            robot.pinpoint.getX(),
+                            robot.pinpoint.getY(),
+                            robot.pinpoint.getHeading()
+                    );
+                    break;
+                }
+                case AUTO_SHOOT: {
+                    robot.turret.autoAim(
+                            robot.pinpoint.getX(),
+                            robot.pinpoint.getY(),
+                            robot.pinpoint.getHeading()
+                    );
+                    robot.turret.autoShoot(
+                            robot.pinpoint.getX(),
+                            robot.pinpoint.getY()
+                    );
+                    break;
+                }
+            }
+
+            logger.debug(
+                    "Turret Rotation: ticks=%d angle=%.2f° aimMode=%s",
+                    robot.turret.getRotationTicks(),
+                    robot.turret.getTurretAngleDeg(),
+                    aimMode.toString()
+            );
+
+            logger.debug(
+                    "Turret Hood: position=%.3f",
+                    robot.turret.getHoodPosition()
+            );
+
+            logger.debug(
+                    "Turret Flywheel: rpm=%.2f power=%.2f",
+                    robot.turret.getFlywheelRpm(),
+                    robot.turret.getFlywheelPower()
+            );
+
+            logger.infoLine(
+                    "Flywheel 1 TPS: " + robot.turret.flywheelMotor1.getVelocity()
+            );
+
+            logger.infoLine(
+                    "Flywheel 2 TPS: " + robot.turret.flywheelMotor2.getVelocity()
+            );
+        }
+
+        // Intake
+        if (robot.intake.isAvailable()) {
+            if (gm1.isJustDown(GamepadInput.LeftBumper))
+                robot.intake.toggle();
+            if (gm1.isJustDown(GamepadInput.RightBumper))
+                robot.intake.toggleFlowerIntake();
+
+            logger.debug(
+                    "Intake: power=%.2f flowerPosition=%.2f",
+                    robot.intake.getPower(),
+                    robot.intake.getFlowerIntakePosition()
+            );
+        }
+
+        // World
+        double robotX = robot.pinpoint.getX();
+        double robotY = robot.pinpoint.getY();
+        logger.debug(
+                "World: startX=%.2f startY=%.2f startHeading=%.2f targetX=%.2f targetY=%.2f",
+                World.getStartX(),
+                World.getStartY(),
+                World.getStartHeadingDeg(),
+                World.getTargetX(robotX),
+                World.getTargetY(robotY));
     }
 }
