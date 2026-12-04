@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -10,8 +11,9 @@ import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 public class IntakeSubsystem extends Subsystem {
     public static double DESIRED_POWER = 1.0;
 
-    public static double FLOWER_MIN = 0.15;
-    public static double FLOWER_MAX = 0.8;
+    public static final double FLOWER_ON = 0.12;
+    public static final double FLOWER_OFF = 0.8;
+    public static final double FLOWER_COMPACT = 1.0;
 
     private final DcMotor intakeMotor;
     private final Servo flowerIntake;
@@ -33,7 +35,15 @@ public class IntakeSubsystem extends Subsystem {
         intakeMotor.setPower(0);
 
         flowerIntake.setDirection(Servo.Direction.REVERSE);
-        setFlowerIntakePosition(FLOWER_MIN);
+
+        flowerIntakePosition = FLOWER_COMPACT;
+        flowerIntake.setPosition(flowerIntakePosition);
+    }
+
+    @Override
+    public void onStart() {
+        flowerIntakePosition = FLOWER_ON;
+        flowerIntake.setPosition(flowerIntakePosition);
     }
 
     @Override
@@ -46,6 +56,7 @@ public class IntakeSubsystem extends Subsystem {
     public void onStop() {
         power = 0.0;
         intakeMotor.setPower(0);
+        flowerIntake.setPosition(FLOWER_COMPACT);
     }
 
     public void toggle() {
@@ -59,8 +70,8 @@ public class IntakeSubsystem extends Subsystem {
         if (!isAvailable())
             return;
 
-        boolean isAtMin = Math.abs(flowerIntakePosition - FLOWER_MIN) < 0.001;
-        setFlowerIntakePosition(isAtMin ? FLOWER_MAX : FLOWER_MIN);
+        boolean isOn = Math.abs(flowerIntakePosition - FLOWER_ON) < 0.001;
+        setFlowerIntakePosition(isOn ? FLOWER_OFF : FLOWER_ON);
     }
 
     public double getFlowerIntakePosition() {
@@ -71,7 +82,7 @@ public class IntakeSubsystem extends Subsystem {
         if (!isAvailable())
             return;
 
-        flowerIntakePosition = Algebra.clamp(FLOWER_MIN, FLOWER_MAX, newPos);
+        flowerIntakePosition = Algebra.clamp(0.0, 1.0, newPos);
     }
 
     public void adjustPower(double increment) {
