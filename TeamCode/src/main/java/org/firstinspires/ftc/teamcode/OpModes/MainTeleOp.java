@@ -158,7 +158,7 @@ public class MainTeleOp extends CustomOpMode {
             if (gm1.isJustDown(GamepadInput.RightBumper))
                 robot.intake.toggleFlowerIntake();
 
-            double intakeDir = gm2.getDirectionJustDown(GamepadInput.RightTrigger, GamepadInput.LeftTrigger);
+            int intakeDir = gm2.getDirectionDown(GamepadInput.RightTrigger, GamepadInput.LeftTrigger);
             robot.intake.setPower(intakeDir * IntakeSubsystem.DESIRED_POWER);
 
             logger.debug(
