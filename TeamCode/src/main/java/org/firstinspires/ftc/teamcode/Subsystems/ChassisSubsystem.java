@@ -3,14 +3,15 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
 public class ChassisSubsystem extends Subsystem {
     public static double STRAFE_MULTIPLIER = 1.1;
     public static double DEADZONE = 0.05;
-    private static final double ACCEL_SMOOTHING = 0.2;
-    private static final double DECEL_SMOOTHING = 0.8;
+    private static final double ACCEL_TIME = 0.12;
+    private static final double DECEL_TIME = 0.06;
     private static final double DRIVE_EXPONENT = 2.0;
     private static final double ROTATION_EXPONENT = 1.5;
     private static final double MAX_DRIVE_POWER = 0.75;
@@ -29,6 +30,8 @@ public class ChassisSubsystem extends Subsystem {
     private double frontRightPower = 0.0;
     private double backRightPower = 0.0;
 
+    private long lastTime = 0;
+
     public ChassisSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger);
         logger.infoLine("Initializing Chassis subsystem");
@@ -40,6 +43,8 @@ public class ChassisSubsystem extends Subsystem {
 
     @Override
     public void onInit() {
+        lastTime = System.nanoTime();
+
         frontLeft.setDirection(DcMotor.Direction.REVERSE);
         backLeft.setDirection(DcMotor.Direction.REVERSE);
         frontRight.setDirection(DcMotor.Direction.FORWARD);
@@ -74,15 +79,17 @@ public class ChassisSubsystem extends Subsystem {
         smoothY = 0.0;
         smoothX = 0.0;
         smoothRotation = 0.0;
+
+        lastTime = 0;
     }
 
     public void driveRobotCentric(double y, double x, double rotation, double speedMultiplier) {
         if (!isAvailable())
             return;
 
-        y = applyCurve(y, DRIVE_EXPONENT);
-        x = applyCurve(x, DRIVE_EXPONENT);
-        rotation = applyCurve(rotation, ROTATION_EXPONENT);
+        y = processInput(y, DRIVE_EXPONENT);
+        x = processInput(x, DRIVE_EXPONENT);
+        rotation = processInput(rotation, ROTATION_EXPONENT);
 
         setDrivePowers(y, x * STRAFE_MULTIPLIER, rotation, speedMultiplier);
     }
@@ -91,9 +98,9 @@ public class ChassisSubsystem extends Subsystem {
         if (!isAvailable())
             return;
 
-        y = applyCurve(applyDeadzone(y), DRIVE_EXPONENT);
-        x = applyCurve(applyDeadzone(x), DRIVE_EXPONENT);
-        rotation = applyCurve(applyDeadzone(rotation), ROTATION_EXPONENT);
+        y = processInput(y, DRIVE_EXPONENT);
+        x = processInput(x, DRIVE_EXPONENT);
+        rotation = processInput(rotation, ROTATION_EXPONENT);
 
         double cos = Math.cos(-robotHeading);
         double sin = Math.sin(-robotHeading);
@@ -103,10 +110,19 @@ public class ChassisSubsystem extends Subsystem {
         setDrivePowers(robotY, robotX * STRAFE_MULTIPLIER, rotation, speedMultiplier);
     }
 
+    public double processInput(double value, double exponent) {
+        return applyCurve(applyDeadzone(value), exponent);
+    }
+
     private void setDrivePowers(double y, double x, double rotation, double speedMultiplier) {
-        smoothY = smooth(smoothY, y, Math.abs(y) < Math.abs(smoothY) || smoothY * y < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
-        smoothX = smooth(smoothX, x, Math.abs(x) < Math.abs(smoothX) || smoothX * x < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
-        smoothRotation = smooth(smoothRotation, rotation, Math.abs(rotation) < Math.abs(smoothRotation) || smoothRotation * rotation < 0 ? DECEL_SMOOTHING : ACCEL_SMOOTHING);
+        long now = System.nanoTime();
+        double dt = (now - lastTime) / 1e9;
+        lastTime = now;
+        dt = Algebra.clamp(0.001, 0.05, dt);
+
+        smoothY = smooth(smoothY, y, dt);
+        smoothX = smooth(smoothX, x, dt);
+        smoothRotation = smooth(smoothRotation, rotation, dt);
 
         double fl = smoothY + smoothX + smoothRotation;
         double bl = smoothY - smoothX + smoothRotation;
@@ -127,8 +143,11 @@ public class ChassisSubsystem extends Subsystem {
         backRightPower = br / denominator * MAX_DRIVE_POWER * speedMultiplier;
     }
 
-    private double smooth(double current, double target, double smoothing) {
-        return smoothing * current + (1.0 - smoothing) * target;
+    private double smooth(double current, double target, double dt) {
+        boolean decelerating = Math.abs(target) < Math.abs(current) || current * target < 0;
+        double timeConstant = decelerating ? DECEL_TIME : ACCEL_TIME;
+        double alpha = 1.0 - Math.exp(-dt / timeConstant);
+        return current + alpha * (target - current);
     }
 
     private double applyCurve(double value, double exponent) {
