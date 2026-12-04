@@ -14,4 +14,10 @@ public class Algebra {
         if (val.compareTo(max) > 0) return max;
         return val;
     }
+
+    public static double distance(double startX, double startY, double endX, double endY) {
+        double dx = endX - startX;
+        double dy = endY - startY;
+        return Math.sqrt(dx * dx + dy * dy);
+    }
 }

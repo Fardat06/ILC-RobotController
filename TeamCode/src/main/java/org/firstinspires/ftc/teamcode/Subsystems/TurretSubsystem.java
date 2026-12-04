@@ -12,8 +12,8 @@ import org.firstinspires.ftc.teamcode.Util.PIDController;
 import org.firstinspires.ftc.teamcode.Util.World;
 
 public class TurretSubsystem extends Subsystem {
-    private final DcMotorEx flywheelMotor1;
-    private final DcMotorEx flywheelMotor2;
+    public final DcMotorEx flywheelMotor1;
+    public final DcMotorEx flywheelMotor2;
     private final DcMotorEx rotationMotor;
     private final Servo hoodServo;
 
@@ -29,13 +29,13 @@ public class TurretSubsystem extends Subsystem {
 
     @Override
     public void onInit() {
-        flywheelMotor1.setDirection(DcMotor.Direction.FORWARD);
+        flywheelMotor1.setDirection(DcMotor.Direction.REVERSE);
         flywheelMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         flywheelMotor1.setPower(0.0);
         flywheelMotor1.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheelMotor1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        flywheelMotor2.setDirection(DcMotor.Direction.REVERSE);
+        flywheelMotor2.setDirection(DcMotor.Direction.FORWARD);
         flywheelMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         flywheelMotor2.setPower(0.0);
         flywheelMotor2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -108,7 +108,7 @@ public class TurretSubsystem extends Subsystem {
     private static final double MAX_ANGLE = Math.toRadians(MAX_ANGLE_DEG);
 
     private double rotationSpeed = 0.0;
-    public final PIDController rotationPID = new PIDController(0.4584, 0.0, 0.0); // TODO: Play with values
+    public final PIDController rotationPID = new PIDController(0.7, 0.0, 0.0);
 
     public int getRotationTicks() {
         return rotationMotor.getCurrentPosition();
@@ -144,8 +144,7 @@ public class TurretSubsystem extends Subsystem {
     private static final double FLYWHEEL_GEAR_RATIO = 5.0;
     private static final double FLYWHEEL_TICKS_PER_REV = TICKS_PER_MOTOR_REV * FLYWHEEL_GEAR_RATIO;
 
-    // TODO: spin at full power, read the max ticks/s from the log, put it here
-    private static final double FLYWHEEL_MAX_TPS = 2800.0;
+    private static final double FLYWHEEL_MAX_TPS = 2300.0;
     private static final double FLYWHEEL_KF = 1.0 / FLYWHEEL_MAX_TPS;
     private final PIDController flywheelPID = new PIDController(0.0002,  0.0002, 0.0);
 

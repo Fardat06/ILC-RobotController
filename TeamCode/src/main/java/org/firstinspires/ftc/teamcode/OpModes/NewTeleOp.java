@@ -2,7 +2,9 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Gamepad.GamepadInput;
+import org.firstinspires.ftc.teamcode.Util.World;
 
 @TeleOp(name = "New TeleOp")
 public class NewTeleOp extends CustomOpMode {
@@ -10,7 +12,7 @@ public class NewTeleOp extends CustomOpMode {
     boolean slow = false;
 
     enum DriveMode { FIELD_CENTRIC, ROBOT_CENTRIC }
-    DriveMode driveMode = DriveMode.FIELD_CENTRIC;
+    DriveMode driveMode = DriveMode.ROBOT_CENTRIC;
     double headingOffset = 0.0;
 
     @Override
@@ -57,11 +59,14 @@ public class NewTeleOp extends CustomOpMode {
         );
 
         if (robot.pinpoint.isAvailable()) {
+            double robotX = robot.pinpoint.getX();
+            double robotY = robot.pinpoint.getY();
             logger.debug(
-                    "Pinpoint: x=%.2f y=%.2f heading=%.2f",
-                    robot.pinpoint.getX(),
-                    robot.pinpoint.getY(),
-                    robot.pinpoint.getHeading()
+                    "Pinpoint: x=%.2f y=%.2f heading=%.2f distToTarget:%.2f",
+                    robotX,
+                    robotY,
+                    robot.pinpoint.getHeading(),
+                    Algebra.distance(robotX, robotY, World.getTargetX(robotX), World.getTargetY(robotY))
             );
         }
 
@@ -78,6 +83,10 @@ public class NewTeleOp extends CustomOpMode {
                         robot.pinpoint.getY(),
                         robot.pinpoint.getHeading()
                 );
+                robot.turret.autoShoot(
+                        robot.pinpoint.getX(),
+                        robot.pinpoint.getY()
+                );
             } else {
                 robot.turret.resetAutoAim();
 
@@ -86,6 +95,9 @@ public class NewTeleOp extends CustomOpMode {
 
                 int hoodDir = gm2.getDirectionDown(GamepadInput.DpadUp, GamepadInput.DpadDown);
                 robot.turret.adjustHood(0.01 * hoodDir);
+
+                int rpmDir = gm2.getDirectionJustDown(GamepadInput.DpadRight, GamepadInput.DpadLeft);
+                robot.turret.adjustRpm(rpmDir * 100);
             }
 
             logger.debug(
@@ -98,6 +110,20 @@ public class NewTeleOp extends CustomOpMode {
             logger.debug(
                     "Turret Hood: position=%.3f",
                     robot.turret.getHoodPosition()
+            );
+
+            logger.debug(
+                    "Turret Flywheel: rpm=%.2f power=%.2f",
+                    robot.turret.getFlywheelRpm(),
+                    robot.turret.getFlywheelPower()
+            );
+
+            logger.infoLine(
+                    "Flywheel 1 TPS: " + robot.turret.flywheelMotor1.getVelocity()
+            );
+
+            logger.infoLine(
+                    "Flywheel 2 TPS: " + robot.turret.flywheelMotor2.getVelocity()
             );
         }
 
@@ -114,5 +140,13 @@ public class NewTeleOp extends CustomOpMode {
                     robot.intake.getFlowerIntakePosition()
             );
         }
+
+        // World
+        double robotX = robot.pinpoint.getX();
+        double robotY = robot.pinpoint.getY();
+        logger.debug(
+                "World: targetX=%.2f targetY=%.2f",
+                World.getTargetX(robotX),
+                World.getTargetY(robotY));
     }
 }

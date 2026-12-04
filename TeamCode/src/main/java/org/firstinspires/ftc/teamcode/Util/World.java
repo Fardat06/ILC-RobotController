@@ -43,6 +43,7 @@ public final class World {
                 ? START_Y_B_Close
                 : START_Y_B_Far;
     }
+
     public static double getStartHeadingDeg() {
         return START_HEADING_DEG;
     }
@@ -52,7 +53,7 @@ public final class World {
     public static final double TARGET_Y_R_Close = 52.0;
 
     public static final double TARGET_X_R_Far = 57.5;
-    public static final double TARGET_Y_R_Far = 92.0;
+    public static final double TARGET_Y_R_Far = 82.0;
 
     public static final double TARGET_X_B_Close = 86.5;
     public static final double TARGET_Y_B_Close = 92.0;
