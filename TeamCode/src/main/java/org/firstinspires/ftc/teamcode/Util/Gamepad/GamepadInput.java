@@ -5,7 +5,7 @@ public enum GamepadInput {
     LeftBumper, RightBumper,
     LeftTrigger, RightTrigger,
     DpadUp, DpadDown, DpadLeft, DpadRight,
-    Start, Back,
+    Start, Back, Guide,
     LeftStickButton, RightStickButton,
     LeftStickY, RightStickY,
     LeftStickX, RightStickX

@@ -9,16 +9,17 @@ import org.firstinspires.ftc.teamcode.Util.World;
 @TeleOp(name = "New TeleOp")
 public class NewTeleOp extends CustomOpMode {
     boolean autoAim = false;
+    boolean autoShoot = false;
     boolean slow = false;
 
-    enum DriveMode { FIELD_CENTRIC, ROBOT_CENTRIC }
+    enum DriveMode { ROBOT_CENTRIC, FIELD_CENTRIC }
     DriveMode driveMode = DriveMode.ROBOT_CENTRIC;
     double headingOffset = 0.0;
 
     @Override
     protected void onLoop() {
         // Chassis
-        if (gm1.isJustDown(GamepadInput.Start)) {
+        if (gm1.isJustDown(GamepadInput.Guide)) {
             if (driveMode == DriveMode.FIELD_CENTRIC) driveMode = DriveMode.ROBOT_CENTRIC;
             else driveMode = DriveMode.FIELD_CENTRIC;
         }
@@ -72,10 +73,18 @@ public class NewTeleOp extends CustomOpMode {
 
         // Turret
         if (robot.turret.isAvailable()) {
-            if (gm2.isJustDown(GamepadInput.A))
+            if (gm2.isJustDown(GamepadInput.A)) {
                 autoAim = !autoAim;
-            if (autoAim && !robot.pinpoint.isAvailable())
+                autoShoot = false;
+            }
+            if (gm2.isJustDown(GamepadInput.B)) {
+                autoShoot = !autoShoot;
+                if (autoShoot) autoAim = true;
+            }
+            if (!robot.pinpoint.isAvailable()) {
                 autoAim = false;
+                autoShoot = false;
+            }
 
             if (autoAim) {
                 robot.turret.autoAim(
@@ -83,10 +92,13 @@ public class NewTeleOp extends CustomOpMode {
                         robot.pinpoint.getY(),
                         robot.pinpoint.getHeading()
                 );
-                robot.turret.autoShoot(
-                        robot.pinpoint.getX(),
-                        robot.pinpoint.getY()
-                );
+
+                if (autoShoot) {
+                    robot.turret.autoShoot(
+                            robot.pinpoint.getX(),
+                            robot.pinpoint.getY()
+                    );
+                }
             } else {
                 robot.turret.resetAutoAim();
 
@@ -101,10 +113,11 @@ public class NewTeleOp extends CustomOpMode {
             }
 
             logger.debug(
-                    "Turret Rotation: ticks=%d angle=%.2f° autoAim=%s",
+                    "Turret Rotation: ticks=%d angle=%.2f° autoAim=%s autoShoot=%s",
                     robot.turret.getRotationTicks(),
                     robot.turret.getTurretAngleDeg(),
-                    autoAim ? "ON" : "OFF"
+                    autoAim ? "ON" : "OFF",
+                    autoShoot ? "ON" : "OFF"
             );
 
             logger.debug(

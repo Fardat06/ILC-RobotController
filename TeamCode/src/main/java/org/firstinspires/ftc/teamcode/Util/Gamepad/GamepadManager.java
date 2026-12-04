@@ -97,6 +97,8 @@ public class GamepadManager {
                 return gamepad.start;
             case Back:
                 return gamepad.back;
+            case Guide:
+                return  gamepad.guide;
             case LeftStickButton:
                 return gamepad.left_stick_button;
             case RightStickButton:
