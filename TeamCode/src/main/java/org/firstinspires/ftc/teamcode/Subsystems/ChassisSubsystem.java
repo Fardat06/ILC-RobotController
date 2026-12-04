@@ -14,7 +14,7 @@ public class ChassisSubsystem extends Subsystem {
     private static final double DECEL_TIME = 0.06;
     private static final double DRIVE_EXPONENT = 2.0;
     private static final double ROTATION_EXPONENT = 1.5;
-    private static final double MAX_DRIVE_POWER = 0.75;
+    private static final double MAX_DRIVE_POWER = 1.0;
 
     private double smoothY = 0;
     private double smoothX = 0;

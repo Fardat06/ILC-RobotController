@@ -26,8 +26,10 @@ public final class RobotConfig {
 
     public static final double ROBOT_LENGTH = 17.1735;
     public static final double ROBOT_WIDTH = 16.85;
+
     @Option
     public static Alliance ALLIANCE = Alliance.BLUE;
+
     @Option
     public static StartPosition START_POSITION = StartPosition.CLOSE;
 

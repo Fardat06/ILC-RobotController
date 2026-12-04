@@ -18,7 +18,6 @@ public class TurretSubsystem extends Subsystem {
     private final DcMotorEx rotationMotor;
     private final Servo hoodServo;
 
-
     public TurretSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger, Requirement.OPTIONAL);
         logger.infoLine("Initializing Turret Subsystem");

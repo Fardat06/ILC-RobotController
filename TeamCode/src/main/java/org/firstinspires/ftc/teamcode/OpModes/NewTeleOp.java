@@ -8,13 +8,14 @@ import org.firstinspires.ftc.teamcode.Util.World;
 
 @TeleOp(name = "New TeleOp")
 public class NewTeleOp extends CustomOpMode {
-    boolean autoAim = false;
-    boolean autoShoot = false;
     boolean slow = false;
 
     enum DriveMode { ROBOT_CENTRIC, FIELD_CENTRIC }
     DriveMode driveMode = DriveMode.ROBOT_CENTRIC;
     double headingOffset = 0.0;
+
+    enum AimMode { MANUAL, AUTO_AIM, AUTO_SHOOT }
+    AimMode aimMode = AimMode.MANUAL;
 
     @Override
     protected void onLoop() {
@@ -74,50 +75,56 @@ public class NewTeleOp extends CustomOpMode {
         // Turret
         if (robot.turret.isAvailable()) {
             if (gm2.isJustDown(GamepadInput.A)) {
-                autoAim = !autoAim;
-                autoShoot = false;
-            }
-            if (gm2.isJustDown(GamepadInput.B)) {
-                autoShoot = !autoShoot;
-                if (autoShoot) autoAim = true;
+                aimMode = AimMode.values()[(aimMode.ordinal() + 1) % AimMode.values().length];
             }
             if (!robot.pinpoint.isAvailable()) {
-                autoAim = false;
-                autoShoot = false;
+                aimMode = AimMode.MANUAL;
+                robot.turret.resetAutoAim();
             }
 
-            if (autoAim) {
-                robot.turret.autoAim(
-                        robot.pinpoint.getX(),
-                        robot.pinpoint.getY(),
-                        robot.pinpoint.getHeading()
-                );
+            switch (aimMode) {
+                case MANUAL: {
+                    robot.turret.resetAutoAim();
 
-                if (autoShoot) {
+                    double turretDir = -1 * gm2.getStickPos(GamepadInput.LeftStickX);
+                    robot.turret.setRotationSpeed(0.5 * turretDir);
+
+                    int hoodDir = gm2.getDirectionDown(GamepadInput.DpadUp, GamepadInput.DpadDown);
+                    robot.turret.adjustHood(0.01 * hoodDir);
+
+                    int rpmDir = gm2.getDirectionJustDown(GamepadInput.DpadRight, GamepadInput.DpadLeft);
+                    robot.turret.adjustRpm(rpmDir * 100);
+
+                    break;
+                }
+                case AUTO_AIM: {
+                    robot.turret.autoAim(
+                            robot.pinpoint.getX(),
+                            robot.pinpoint.getY(),
+                            robot.pinpoint.getHeading()
+                    );
+                    break;
+                }
+                case AUTO_SHOOT: {
+                    robot.turret.autoAim(
+                            robot.pinpoint.getX(),
+                            robot.pinpoint.getY(),
+                            robot.pinpoint.getHeading()
+                    );
+
                     robot.turret.autoShoot(
                             robot.pinpoint.getX(),
                             robot.pinpoint.getY()
                     );
+                    break;
                 }
-            } else {
-                robot.turret.resetAutoAim();
-
-                double turretDir = -1 * gm2.getStickPos(GamepadInput.LeftStickX);
-                robot.turret.setRotationSpeed(0.5 * turretDir);
-
-                int hoodDir = gm2.getDirectionDown(GamepadInput.DpadUp, GamepadInput.DpadDown);
-                robot.turret.adjustHood(0.01 * hoodDir);
-
-                int rpmDir = gm2.getDirectionJustDown(GamepadInput.DpadRight, GamepadInput.DpadLeft);
-                robot.turret.adjustRpm(rpmDir * 100);
             }
 
             logger.debug(
-                    "Turret Rotation: ticks=%d angle=%.2f° autoAim=%s autoShoot=%s",
+                    "Turret Rotation: ticks=%d angle=%.2f° aimMode=%s",
                     robot.turret.getRotationTicks(),
                     robot.turret.getTurretAngleDeg(),
-                    autoAim ? "ON" : "OFF",
-                    autoShoot ? "ON" : "OFF"
+                    aimMode.toString()
             );
 
             logger.debug(
