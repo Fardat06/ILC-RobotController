@@ -16,6 +16,9 @@ public class ChassisSubsystem extends Subsystem {
     public static final double DRIVE_EXPONENT = 2.0;
     public static final double ROTATION_EXPONENT = 2.0;
 
+    public static double FORWARD_ROTATION_COMPENSATION = 0.15;
+    public static double FORWARD_MIN_INPUT = 0.1;
+
     public static double BRAKE_POWER = 0.8;
     public static double BRAKE_TIME = 0.3;
     public static double BRAKE_MIN_VELOCITY = 30;
@@ -116,6 +119,9 @@ public class ChassisSubsystem extends Subsystem {
         x = processInput(x, DRIVE_EXPONENT);
         rotation = processInput(rotation, ROTATION_EXPONENT) * ROTATION_SCALE;
 
+        if (Math.abs(y) > FORWARD_MIN_INPUT) {
+            rotation += FORWARD_ROTATION_COMPENSATION;
+        }
         setDrivePowers(y, x * STRAFE_MULTIPLIER, rotation, speedMultiplier);
     }
 
@@ -132,6 +138,9 @@ public class ChassisSubsystem extends Subsystem {
         double robotX = x * cos - y * sin;
         double robotY = x * sin + y * cos;
 
+        if (Math.abs(y) > FORWARD_MIN_INPUT) {
+            rotation += FORWARD_ROTATION_COMPENSATION;
+        }
         setDrivePowers(robotY, robotX * STRAFE_MULTIPLIER, rotation, speedMultiplier);
     }
 

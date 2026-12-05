@@ -8,10 +8,11 @@ import org.firstinspires.ftc.teamcode.Util.Algebra;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
+@Configurable
 public class IntakeSubsystem extends Subsystem {
     public static double DESIRED_POWER = 1.0;
 
-    public static final double FLOWER_ON = 0.12;
+    public static final double FLOWER_ON = 0.0;
     public static final double FLOWER_OFF = 0.8;
     public static final double FLOWER_COMPACT = 1.0;
 
@@ -36,8 +37,8 @@ public class IntakeSubsystem extends Subsystem {
 
         flowerIntake.setDirection(Servo.Direction.REVERSE);
 
-        flowerIntakePosition = FLOWER_COMPACT;
-        flowerIntake.setPosition(flowerIntakePosition);
+//        flowerIntakePosition = FLOWER_COMPACT;
+//        flowerIntake.setPosition(flowerIntakePosition);
     }
 
     @Override

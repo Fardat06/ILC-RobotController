@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,11 +13,14 @@ import org.firstinspires.ftc.teamcode.Util.TurretConfig;
 import org.firstinspires.ftc.teamcode.Util.PIDController;
 import org.firstinspires.ftc.teamcode.Util.World;
 
+@Configurable
 public class TurretSubsystem extends Subsystem {
     public final DcMotorEx flywheelMotor1;
     public final DcMotorEx flywheelMotor2;
     private final DcMotorEx rotationMotor;
     private final Servo hoodServo;
+
+    public static final double MULTIPLIER = 1;
 
     public TurretSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger, Requirement.OPTIONAL);
@@ -264,12 +268,13 @@ public class TurretSubsystem extends Subsystem {
         }
     }
 
-    private static ShootParam[] SHOOT_TABLE = {
-            new ShootParam(24,  960,  0.47),
-            new ShootParam(36,  1120, 0.48),
-            new ShootParam(48,  1280, 0.50),
-            new ShootParam(60,  1440, 0.52),
-            new ShootParam(72,  1600, 0.54)
+    public static ShootParam[] SHOOT_TABLE = {
+            new ShootParam(24,  2700, 0.47),
+            new ShootParam(36,  3150, 0.48),
+            new ShootParam(48,  3600, 0.52),
+            new ShootParam(60,  4050, 0.54),
+            new ShootParam(72,  4500, 0.55)
+
     };
 
     private ShootParam getShootParam(double distance) {
@@ -285,7 +290,7 @@ public class TurretSubsystem extends Subsystem {
 
             if (distance >= a.distance && distance <= b.distance) {
                 double t = (distance - a.distance) / (b.distance - a.distance);
-                double rpm = a.flywheelRPM + t * (b.flywheelRPM - a.flywheelRPM);
+                double rpm = a.flywheelRPM + t * (b.flywheelRPM - a.flywheelRPM) * MULTIPLIER;
                 double hood = a.hoodPosition + t * (b.hoodPosition - a.hoodPosition);
                 return new ShootParam(distance, rpm, hood);
             }
