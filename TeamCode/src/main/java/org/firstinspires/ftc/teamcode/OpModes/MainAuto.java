@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.Paths;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -19,6 +20,7 @@ import org.firstinspires.ftc.teamcode.Pedro.Constants;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 import org.firstinspires.ftc.teamcode.Util.World;
 
+@Configurable
 @Autonomous(name = "Main Auto")
 public class MainAuto extends LinearOpMode {
     private Follower follower;
@@ -33,6 +35,8 @@ public class MainAuto extends LinearOpMode {
     private static final double[] RED_FAR_PARK = {12, 120, -90};
     private static final double[] RED_CLOSE_LEAVE  = {30, 25, 90};
     private static final double[] RED_CLOSE_PARK = {13, 95, 90};
+
+    public static boolean shouldPark = true;
 
 
     private Pose pose(double[] p) {
@@ -57,10 +61,14 @@ public class MainAuto extends LinearOpMode {
     }
 
     public Command autoRoutine() {
-        return sequential(
-                follow(follower, leavePath()),
-                follow(follower, parkPath())
-        );
+        if (shouldPark) {
+            return sequential(
+                    follow(follower, leavePath()),
+                    follow(follower, parkPath())
+            );
+        }
+
+        return follow(follower, leavePath());
     }
 
     @Override

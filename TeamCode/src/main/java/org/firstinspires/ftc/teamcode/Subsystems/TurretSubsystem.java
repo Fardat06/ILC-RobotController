@@ -264,13 +264,12 @@ public class TurretSubsystem extends Subsystem {
         }
     }
 
-    // TODO: fill in actual values
     private static ShootParam[] SHOOT_TABLE = {
-            new ShootParam(24,  1200, 0.47),
-            new ShootParam(36,  1400, 0.48),
-            new ShootParam(48,  1600, 0.50),
-            new ShootParam(60,  1800, 0.52),
-            new ShootParam(72,  2000, 0.54)
+            new ShootParam(24,  960,  0.47),
+            new ShootParam(36,  1120, 0.48),
+            new ShootParam(48,  1280, 0.50),
+            new ShootParam(60,  1440, 0.52),
+            new ShootParam(72,  1600, 0.54)
     };
 
     private ShootParam getShootParam(double distance) {
