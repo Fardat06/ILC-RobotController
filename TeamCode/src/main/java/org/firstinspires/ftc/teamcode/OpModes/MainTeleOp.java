@@ -76,7 +76,7 @@ public class MainTeleOp extends CustomOpMode {
 
         // Turret
         if (robot.turret.isAvailable()) {
-            int aimModeDir = gm2.getDirectionJustDown(GamepadInput.RightBumper, GamepadInput.LeftBumper);
+            int aimModeDir = gm2.getDirectionJustDown(GamepadInput.B, GamepadInput.X);
             int n = AimMode.values().length;
             aimMode = AimMode.values()[Math.floorMod(aimMode.ordinal() + aimModeDir, n)];
             if (!robot.pinpoint.isAvailable()) {
@@ -158,7 +158,7 @@ public class MainTeleOp extends CustomOpMode {
             if (gm1.isJustDown(GamepadInput.RightBumper))
                 robot.intake.toggleFlowerIntake();
 
-            int intakeDir = gm2.getDirectionDown(GamepadInput.RightTrigger, GamepadInput.LeftTrigger);
+            int intakeDir = gm2.getDirectionDown(GamepadInput.Y, GamepadInput.A);
             robot.intake.setPower(intakeDir * IntakeSubsystem.DESIRED_POWER);
 
             logger.debug(

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -7,12 +8,13 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
 
+@Configurable
 public class ChassisSubsystem extends Subsystem {
-    public static double STRAFE_MULTIPLIER = 1.1;
+    public static double STRAFE_MULTIPLIER = 1.0;
     public static double DEADZONE = 0.05;
     public static double ROTATION_SCALE = 0.4;
-    private static final double DRIVE_EXPONENT = 2.0;
-    private static final double ROTATION_EXPONENT = 2.0;
+    public static final double DRIVE_EXPONENT = 2.0;
+    public static final double ROTATION_EXPONENT = 2.0;
 
     public static double BRAKE_POWER = 0.8;
     public static double BRAKE_TIME = 0.3;
