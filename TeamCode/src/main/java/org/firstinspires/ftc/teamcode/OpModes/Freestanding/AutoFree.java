@@ -10,6 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.Util.Logger;
 import org.firstinspires.ftc.teamcode.Util.RobotConfig;
+import org.firstinspires.ftc.teamcode.Util.World;
 
 @Autonomous(name = "Drive Forward by Pinpoint", group = "Autonomous")
 public class AutoFree extends LinearOpMode {
@@ -61,6 +62,8 @@ public class AutoFree extends LinearOpMode {
         telemetry.addLine("D-pad DOWN: Decrease distance");
         telemetry.addLine("Press START to drive");
 
+        World.clearEndPose();
+
         while (!isStarted() && !isStopRequested()) {
 
             if (gamepad1.dpad_up) {
@@ -97,7 +100,7 @@ public class AutoFree extends LinearOpMode {
 
         double startX = pinpointSubsystem.getX();
         double startY = pinpointSubsystem.getY();
-        double startHeading = pinpointSubsystem.getHeading(); // radians
+        double startHeading = pinpointSubsystem.getHeading();
 
         long startTime = System.currentTimeMillis();
         long timeoutMs = 8000;
@@ -109,6 +112,8 @@ public class AutoFree extends LinearOpMode {
             double x = pinpointSubsystem.getX();
             double y = pinpointSubsystem.getY();
             double heading = pinpointSubsystem.getHeading();
+
+            World.saveEndPose(x, y, heading);
 
             double dx = x - startX;
             double dy = y - startY;
