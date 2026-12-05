@@ -20,7 +20,7 @@ public class TurretSubsystem extends Subsystem {
     private final DcMotorEx rotationMotor;
     private final Servo hoodServo;
 
-    public static final double MULTIPLIER = 1;
+    public static double MULTIPLIER = 2;
 
     public TurretSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger, Requirement.OPTIONAL);
@@ -269,12 +269,11 @@ public class TurretSubsystem extends Subsystem {
     }
 
     public static ShootParam[] SHOOT_TABLE = {
-            new ShootParam(24,  2700, 0.47),
-            new ShootParam(36,  3150, 0.48),
-            new ShootParam(48,  3600, 0.52),
-            new ShootParam(60,  4050, 0.54),
-            new ShootParam(72,  4500, 0.55)
-
+            new ShootParam(24,  2900, 0.47),
+            new ShootParam(36,  3350, 0.48),
+            new ShootParam(48,  3800, 0.52),
+            new ShootParam(60,  4250, 0.54),
+            new ShootParam(72,  4700, 0.55)
     };
 
     private ShootParam getShootParam(double distance) {
