@@ -20,8 +20,6 @@ public class TurretSubsystem extends Subsystem {
     private final DcMotorEx rotationMotor;
     private final Servo hoodServo;
 
-    public static double MULTIPLIER = 2;
-
     public TurretSubsystem(HardwareMap hardwareMap, Logger logger) {
         super(hardwareMap, logger, Requirement.OPTIONAL);
         logger.infoLine("Initializing Turret Subsystem");
@@ -54,12 +52,6 @@ public class TurretSubsystem extends Subsystem {
 
         hoodServo.setDirection(Servo.Direction.FORWARD);
         setHoodPosition(hoodPosition);
-
-        for (int i = 0; i < TurretConfig.SHOOT_TABLE.length; i++) {
-            SHOOT_TABLE[i].distance = TurretConfig.SHOOT_TABLE[i][0];
-            SHOOT_TABLE[i].flywheelRPM = TurretConfig.SHOOT_TABLE[i][1];
-            SHOOT_TABLE[i].hoodPosition = TurretConfig.SHOOT_TABLE[i][2];
-        }
     }
 
     @Override
@@ -289,7 +281,7 @@ public class TurretSubsystem extends Subsystem {
 
             if (distance >= a.distance && distance <= b.distance) {
                 double t = (distance - a.distance) / (b.distance - a.distance);
-                double rpm = a.flywheelRPM + t * (b.flywheelRPM - a.flywheelRPM) * MULTIPLIER;
+                double rpm = a.flywheelRPM + t * (b.flywheelRPM - a.flywheelRPM);
                 double hood = a.hoodPosition + t * (b.hoodPosition - a.hoodPosition);
                 return new ShootParam(distance, rpm, hood);
             }
